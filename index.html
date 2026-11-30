@@ -398,6 +398,43 @@ body.areamode .pdftx,body.areamode .pdfim,body.areamode .pe{pointer-events:none}
 .pdft,.pdfi{pointer-events:none}
 .pdftx,.pdfim{pointer-events:auto}
 .pet{position:relative;top:-.1em}
+
+/* ---------- RDLC report editor ---------- */
+.isrd #paper,.isrd .ps{display:none}
+.rdpage{--k:calc(var(--zoom) * 1.33333px);position:relative;background:#fff;color:#000;box-shadow:0 0 0 1px rgba(0,0,0,.1),0 8px 28px rgba(0,0,0,.25);flex:none;overflow:hidden;margin:0 auto 18px;font-family:Arial,"Liberation Sans",sans-serif}
+.rdreg{position:absolute}
+.rdreg-h{border-bottom:1px dashed rgba(13,148,136,.55)}
+.rdreg-f{border-top:1px dashed rgba(13,148,136,.55)}
+.rdrl{position:absolute;right:2px;top:1px;font:600 9px/1 system-ui,sans-serif;color:rgba(13,148,136,.75);letter-spacing:.06em;text-transform:uppercase;pointer-events:none}
+.rdreg-f .rdrl{top:auto;bottom:1px}
+.rdi{position:absolute;left:calc(var(--x) * var(--k));top:calc(var(--y) * var(--k));width:calc(var(--w) * var(--k));height:calc(var(--h) * var(--k));box-sizing:border-box;touch-action:none;cursor:move}
+.rdt{display:flex;font-size:calc(var(--fs,10) * var(--k));line-height:1.18;padding:calc(var(--pt,0) * var(--k)) calc(var(--pr,0) * var(--k)) calc(var(--pb,0) * var(--k)) calc(var(--pl,0) * var(--k));overflow:visible}
+.rdtx{display:block;width:100%;max-height:100%;white-space:pre-wrap;overflow-wrap:anywhere;overflow:hidden}
+.rdcell{cursor:pointer}
+.rdi:hover{outline:1px dashed #0d9488;outline-offset:0}
+.rdi.sel{outline:2px solid #0d9488;outline-offset:0;z-index:5}
+.rdline{overflow:visible}
+.rdline::after{content:"";position:absolute;inset:-4px}
+.rdline.rdh>i{position:absolute;left:0;right:0;top:0;width:100%}
+.rdline.rdv>i{position:absolute;top:0;bottom:0;left:0;height:100%}
+.rdhid{opacity:.45}
+.rdtable{overflow:visible;cursor:default;background:transparent}
+.rdtable:hover{outline:none}
+.rdtab{display:none;position:absolute;left:0;top:-15px;font:600 9px/13px system-ui,sans-serif;background:#0d9488;color:#fff;padding:0 6px;border-radius:3px 3px 0 0;cursor:move}
+.rdtable:hover>.rdtab,.rdtable.sel>.rdtab,.rdtable:has(.sel)>.rdtab{display:block}
+.rdgrip{display:none;position:absolute;right:-6px;bottom:-6px;width:11px;height:11px;background:#0d9488;border:2px solid #fff;border-radius:2px;cursor:nwse-resize;box-shadow:0 0 0 1px rgba(0,0,0,.35);z-index:6}
+.rdi.sel>.rdgrip{display:block}
+.rdline.rdv>.rdgrip{right:auto;left:-5px;bottom:-6px;cursor:ns-resize}
+.rdline.rdh>.rdgrip{bottom:auto;top:-5px;cursor:ew-resize}
+.rdcol{position:absolute;right:-3px;top:0;bottom:0;width:6px;cursor:col-resize;z-index:4}
+.rdcol:hover{background:rgba(13,148,136,.45)}
+.rdrowh{position:absolute;left:0;right:0;bottom:-3px;height:6px;cursor:row-resize;z-index:3}
+.rdrowh:hover{background:rgba(13,148,136,.45)}
+.rdtip{position:fixed;z-index:60;background:#111;color:#fff;font:12px system-ui,sans-serif;padding:3px 7px;border-radius:4px;pointer-events:none}
+.rdcols{display:flex;gap:6px;flex-wrap:wrap}.rdcols label{display:grid;gap:3px;width:70px;font:500 11px var(--ui);color:var(--muted)}
+#rpage{max-height:260px}
+@media print{.isrd .desk{display:block}.rdpage{break-after:page;box-shadow:none;margin:0!important}.rdreg{border:0!important}.rdrl,.rdgrip,.rdtab,.rdcol,.rdrowh{display:none!important}.rdi:hover,.rdi.sel{outline:none}#radd,#rpage{display:none!important}}
+.rdt>.rdtx{min-width:0}#radd .zhint{flex:1 1 100%;font-size:12px;color:var(--muted)}
 </style>
 <div class="app">
   <header class="bar">
@@ -413,7 +450,7 @@ body.areamode .pdftx,body.areamode .pdfim,body.areamode .pe{pointer-events:none}
         <option value="repx">DevExpress REPX report + data</option>
         <option value="zpl">Zebra label (ZPL)</option>
         <option value="lbl">Label printer (TEXT / 1DB)</option>
-        <option value="prn">Raw printer file (.prn, ESC/POS)</option><option value="pdf">PDF invoice (editable)</option>
+        <option value="prn">Raw printer file (.prn, ESC/POS)</option><option value="pdf">PDF invoice (editable)</option><option value="rdlc">RDLC report (editable)</option>
         <option value="grv">Your GRV Purchase Invoice (A4 .repx)</option>
         <option value="bill">Simple bill XML</option>
         <option value="epos">Receipt (ePOS-Print XML)</option>
@@ -497,6 +534,19 @@ body.areamode .pdftx,body.areamode .pdfim,body.areamode .pe{pointer-events:none}
         <label class="cw" id="zdw" hidden>Printer <select id="zdpi"><option value="152">152</option><option value="203" selected>203</option><option value="300">300</option><option value="600">600</option></select> dpi</label>
         <label class="ck"><input type="checkbox" id="auto" checked> Auto-fill missing data</label>
       </div>
+      <div class="padd" id="radd" hidden>
+        <b>RDLC</b>
+        <select id="radd-in" class="btn sm" aria-label="Add to"><option value="PageHeader">Add to: Page header</option><option value="Body">Add to: Body</option><option value="PageFooter">Add to: Page footer</option></select>
+        <button type="button" class="btn sm" id="radd-text">Add text</button>
+        <button type="button" class="btn sm" id="radd-line">Add line</button>
+        <button type="button" class="btn sm" id="radd-box">Add box</button>
+        <button type="button" class="btn sm" id="radd-page" title="Paper size, margins, header and footer height">Page settings</button>
+        <button type="button" class="btn sm" id="radd-data" title="Edit the sample parameters and rows used for the preview">Sample data</button>
+        <button type="button" class="btn sm" id="radd-undo">Undo</button>
+        <span class="muted" id="rinfo">No report</span>
+        <span class="zhint">Click any field to edit it. Drag to move, corner handle to resize. In the table drag a column edge to change its width. Double-click a field to edit its text. Arrow keys nudge, Delete removes. Use Print / Export, Edited report (.rdlc), to save.</span>
+      </div>
+      <div class="selbar" id="rpage" hidden></div>
       <div class="padd" id="padd" hidden>
         <b>PDF</b>
         <button type="button" class="btn sm" id="padd-text">Add text</button>
@@ -2448,8 +2498,12 @@ function render() {
   if (!src.trim()) { drawGutter(0); status(false, 'Paste or open some XML to see the printout.'); return; }
   const pdfMode = isPdfSrc(src);
   document.body.classList.toggle('ispdf', pdfMode);
-  if (pdfMode) { repxActive = false; window.__pdf.render(); return; }
+  if (pdfMode) { repxActive = false; if (window.__rd && window.__rd.active) window.__rd.leave(); document.body.classList.remove('isrd'); window.__pdf.render(); return; }
   if (window.__pdf && window.__pdf.active) window.__pdf.leave();
+  const rdMode = isRdlcSrc(src);
+  document.body.classList.toggle('isrd', rdMode);
+  if (rdMode) { repxActive = false; window.__rd.render(); return; }
+  if (window.__rd && window.__rd.active) window.__rd.leave();
   const zpl = isZplSrc(src);
   $('zdw').hidden = !zpl;
   $('zadd').hidden = !zpl;
@@ -2916,6 +2970,7 @@ function selectByLine(n) {
   }
 }
 
+function isRdlcSrc(s) { return /<Report\b[^>]*reportdefinition/i.test((s || '').slice(0, 1500)); }
 function isPdfSrc(s) { return /^\s*\{\s*"format"\s*:\s*"pdf-edits"/.test(s || ''); }
 /* >>>p9 drag, resize and add-field */
 const r1 = v => Math.round(v * 10) / 10;
@@ -3161,6 +3216,7 @@ $('cut').addEventListener('change', e => { cutOn = e.target.checked; render(); u
 $('sample').addEventListener('change', e => {
   const k = e.target.value, f = SAMPLES[k];
   if (k === 'pdf') { window.__pdf.loadSample(); e.target.value = ''; return; }
+  if (k === 'rdlc') { window.__rd.loadSample(); e.target.value = ''; return; }
   if (f) {
     if (k === 'pos') { jt.value = POS_DATA; readJSON(); buildProd(); }
     if (k === 'repx') { jt.value = REPX_DATA; readJSON(); buildProd(); }
@@ -3177,6 +3233,9 @@ $('file').addEventListener('change', e => {
   if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') {
     rd.onload = () => window.__pdf.open(new Uint8Array(rd.result), f.name);
     rd.readAsArrayBuffer(f);
+  } else if (/\.(rdlc|rdl)$/i.test(f.name)) {
+    rd.onload = () => window.__rd.onOpen(String(rd.result).replace(/^\uFEFF/, ''));
+    rd.readAsText(f);
   } else if (/\.(prn|bin|esc|zpl)$/i.test(f.name)) {
     rd.onload = () => {
       const u = new Uint8Array(rd.result);
@@ -3215,14 +3274,14 @@ const save = (name, text, type) => {
 };
 if (location.protocol === 'file:') document.querySelectorAll('.local').forEach(b => { b.hidden = false; });
 $('zdpi').addEventListener('change', e => { zdpi = +e.target.value || 203; render(); update(); });
-$('dlxml').addEventListener('click', () => { if (isPdfSrc(ta.value)) save('pdf-edits.json', ta.value, 'application/json'); else if (isZplSrc(ta.value)) save('label.zpl', ta.value, 'text/plain'); else if (isPrnSrc(ta.value)) save('receipt.prn', prnToBytes(ta.value), 'application/octet-stream'); else save('receipt-template.xml', ta.value, 'application/xml'); });
+$('dlxml').addEventListener('click', () => { if (isPdfSrc(ta.value)) save('pdf-edits.json', ta.value, 'application/json'); else if (isZplSrc(ta.value)) save('label.zpl', ta.value, 'text/plain'); else if (isPrnSrc(ta.value)) save('receipt.prn', prnToBytes(ta.value), 'application/octet-stream'); else save(isRdlcSrc(ta.value) ? 'report.rdlc' : 'receipt-template.xml', ta.value, 'application/xml'); });
 $('dljson').addEventListener('click', () => save('sample-data.json', jt.value, 'application/json'));
 $('prn').addEventListener('click', () => window.print());
 /* >>>p12 print and export */
 (function () {
   const menu = $('pemenu'), fmtSel = $('pefmt'), note = $('penote');
   const kindNow = () => isPdfSrc(ta.value) ? 'pdf' : isZplSrc(ta.value) ? 'zpl' : isPrnSrc(ta.value) ? 'prn' : 'xml';
-  const target = () => desk.querySelector('.slip,.a4,.rp,.zlabel');
+  const target = () => desk.querySelector('.slip,.a4,.rp,.zlabel,.rdpage');
   const zoomNow = () => parseFloat(getComputedStyle(desk).getPropertyValue('--zoom')) || 1;
   const mmOf = el => { const w = el.getBoundingClientRect().width; return +(w / (3.7795 * zoomNow())).toFixed(1); };
   const say = (m, bad) => { note.textContent = m; note.className = 'penote' + (bad ? ' bad' : ''); };
@@ -3232,7 +3291,7 @@ $('prn').addEventListener('click', () => window.print());
     const k = kindNow(), has = !!target() || k === 'pdf';
     const opts = k === 'pdf' ? [['pdfedit', 'Edited PDF (.pdf)'], ['pdf', 'Print the preview (browser print dialog)'], ['orig', 'Original PDF (.pdf)']] : [['png', 'PNG image'], ['pdf', 'PDF (browser print dialog)'], ['html', 'HTML page'], ['txt', 'Plain text']];
     if (k === 'xml' && target() && target().classList.contains('slip')) opts.push(['escpos', 'ESC/POS printer file (.prn)']);
-    opts.push(['src', k === 'pdf' ? 'Edit list (.json)' : k === 'zpl' ? 'Original ZPL (.zpl)' : k === 'prn' ? 'Original printer file (.prn)' : 'Original template (.xml)']);
+    opts.push(['src', k === 'pdf' ? 'Edit list (.json)' : k === 'zpl' ? 'Original ZPL (.zpl)' : k === 'prn' ? 'Original printer file (.prn)' : isRdlcSrc(ta.value) ? 'Edited report (.rdlc)' : 'Original template (.xml)']);
     opts.push(['json', 'Sample data (.json)']);
     const cur = fmtSel.value;
     fmtSel.innerHTML = opts.map(o => '<option value="' + o[0] + '">' + o[1] + '</option>').join('');
@@ -3319,7 +3378,7 @@ $('prn').addEventListener('click', () => window.print());
     if (fmt === 'src' && k === 'pdf') return { name: 'pdf-edits.json', data: ta.value, type: 'application/json' };
     if (fmt === 'src') return k === 'zpl' ? { name: 'label.zpl', data: ta.value, type: 'text/plain', raw: true }
       : k === 'prn' ? { name: 'receipt.prn', data: prnToBytes(ta.value), type: 'application/octet-stream', raw: true }
-      : { name: 'template.xml', data: ta.value, type: 'application/xml' };
+      : isRdlcSrc(ta.value) ? { name: 'report.rdlc', data: ta.value, type: 'application/xml' } : { name: 'template.xml', data: ta.value, type: 'application/xml' };
     if (fmt === 'json') return { name: 'sample-data.json', data: jt.value, type: 'application/json' };
     if (fmt === 'pdf') return { name: 'printout.pdf', pdf: true, mm: 0 };
     if (!el) throw new Error('Nothing is drawn yet. Fix the template first.');
@@ -3702,8 +3761,8 @@ $('prn').addEventListener('click', () => window.print());
   const store = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } };
   const save = () => { try { const s = store(); s[gkind] = G; s._show = show; s._snap = snapOn; localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* storage may be unavailable */ } };
   const say = (t, c) => { msg.textContent = t; msg.className = 'ghint' + (c ? ' ' + c : ''); };
-  const kindNow = () => isPdfSrc(ta.value) ? 'pdf' : repxActive ? 'repx' : isLblSrc(ta.value) ? 'lbl' : isZplSrc(ta.value) ? 'zpl' : isPrnSrc(ta.value) ? 'prn' : /<Commands\b/i.test(ta.value) ? 'pos' : /<epos-print\b/i.test(ta.value) ? 'epos' : 'other';
-  const paper = () => (window.__gdPaper && window.__gdPaper()) || desk.querySelector('.slip,.a4,.rp,.zlabel,.pdfpage');
+  const kindNow = () => isPdfSrc(ta.value) ? 'pdf' : isRdlcSrc(ta.value) ? 'rdlc' : repxActive ? 'repx' : isLblSrc(ta.value) ? 'lbl' : isZplSrc(ta.value) ? 'zpl' : isPrnSrc(ta.value) ? 'prn' : /<Commands\b/i.test(ta.value) ? 'pos' : /<epos-print\b/i.test(ta.value) ? 'epos' : 'other';
+  const paper = () => (window.__gdPaper && window.__gdPaper()) || desk.querySelector('.slip,.a4,.rp,.zlabel,.pdfpage,.rdpage');
   const zoom = () => parseFloat(getComputedStyle(desk).getPropertyValue('--zoom')) || 1;
   const load = () => {
     const k = kindNow(), s = store();
@@ -4543,6 +4602,642 @@ $('prn').addEventListener('click', () => window.print());
   };
 })();
 /* <<<p15 */
+/* >>>p16 RDLC report live edit and preview */
+(function () {
+  const RDLC_SAMPLE = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<Report xmlns=\"http://schemas.microsoft.com/sqlserver/reporting/2005/01/reportdefinition\" xmlns:rd=\"http://schemas.microsoft.com/SQLServer/reporting/reportdesigner\">\n  <BottomMargin>0in<\/BottomMargin>\n  <RightMargin>0in<\/RightMargin>\n  <rd:DrawGrid>true<\/rd:DrawGrid>\n  <InteractiveWidth>8.5in<\/InteractiveWidth>\n  <rd:SnapToGrid>true<\/rd:SnapToGrid>\n  <Body>\n    <Height>31.3pt<\/Height>\n    <ReportItems>\n      <Table Name=\"Table2\">\n        <DataSetName>MyData<\/DataSetName>\n        <NoRows>Query returned no rows!<\/NoRows>\n        <Style>\n          <BorderStyle>\n            <Default>None<\/Default>\n            <Top>None<\/Top>\n            <Bottom>None<\/Bottom>\n            <Left>None<\/Left>\n            <Right>None<\/Right>\n          <\/BorderStyle>\n          <BorderColor>\n            <Default>Lightgrey<\/Default>\n            <Left>Lightgrey<\/Left>\n            <Right>Lightgrey<\/Right>\n            <Top>Lightgrey<\/Top>\n            <Bottom>Lightgrey<\/Bottom>\n          <\/BorderColor>\n          <BorderWidth />\n        <\/Style>\n        <TableColumns>\n          <TableColumn>\n            <Width>24.5pt<\/Width>\n          <\/TableColumn>\n          <TableColumn>\n            <Width>67.7pt<\/Width>\n          <\/TableColumn>\n          <TableColumn>\n            <Width>166.6pt<\/Width>\n          <\/TableColumn>\n          <TableColumn>\n            <Width>39.7pt<\/Width>\n          <\/TableColumn>\n          <TableColumn>\n            <Width>33.0pt<\/Width>\n          <\/TableColumn>\n          <TableColumn>\n            <Width>60.6pt<\/Width>\n          <\/TableColumn>\n          <TableColumn>\n            <Width>50.6pt<\/Width>\n          <\/TableColumn>\n          <TableColumn>\n            <Width>33.9pt<\/Width>\n          <\/TableColumn>\n          <TableColumn>\n            <Width>29.3pt<\/Width>\n          <\/TableColumn>\n          <TableColumn>\n            <Width>58.6pt<\/Width>\n          <\/TableColumn>\n        <\/TableColumns>\n        <Header>\n          <TableRows>\n            <TableRow>\n              <Height>14.4pt<\/Height>\n              <TableCells>\n                <TableCell>\n                  <ReportItems>\n                    <Textbox Name=\"Textbox9\">\n                      <Value>SL#<\/Value>\n                      <Style xmlns=\"http://schemas.microsoft.com/sqlserver/reporting/2005/01/reportdefinition\">\n                        <TextAlign>Left<\/TextAlign>\n                        <BorderStyle>\n                          <Default>None<\/Default>\n                          <Top>Solid<\/Top>\n                          <Bottom>Solid<\/Bottom>\n                          <Left>Solid<\/Left>\n                          <Right>None<\/Right>\n                        <\/BorderStyle>\n                        <FontWeight>Bold<\/FontWeight>\n                        <BorderColor>\n                          <Left>Lightgrey<\/Left>\n                          <Top>Lightgrey<\/Top>\n                          <Bottom>Lightgrey<\/Bottom>\n                        <\/BorderColor>\n                        <BorderWidth />\n                        <PaddingLeft>2pt<\/PaddingLeft>\n                        <PaddingRight>2pt<\/PaddingRight>\n                        <VerticalAlign>Middle<\/VerticalAlign>\n                        <FontSize>9pt<\/FontSize>\n                      <\/Style>\n                    <\/Textbox>\n                  <\/ReportItems>\n                <\/TableCell>\n                <TableCell>\n                  <ReportItems>\n                    <Textbox Name=\"Textbox24\">\n                      <Value>ITEM CODE<\/Value>\n                      <Style>\n                        <TextAlign>Left<\/TextAlign>\n                        <BorderStyle>\n                          <Default>None<\/Default>\n                          <Top>Solid<\/Top>\n                          <Bottom>Solid<\/Bottom>\n                          <Left>Solid<\/Left>\n                          <Right>None<\/Right>\n                        <\/BorderStyle>\n                        <FontWeight>Bold<\/FontWeight>\n                        <BorderColor>\n                          <Left>Lightgrey<\/Left>\n                          <Top>Lightgrey<\/Top>\n                          <Bottom>Lightgrey<\/Bottom>\n                        <\/BorderColor>\n                        <BorderWidth />\n                        <PaddingLeft>2pt<\/PaddingLeft>\n                        <PaddingRight>2pt<\/PaddingRight>\n                        <VerticalAlign>Middle<\/VerticalAlign>\n                        <FontSize>9pt<\/FontSize>\n                      <\/Style>\n                    <\/Textbox>\n                  <\/ReportItems>\n                <\/TableCell>\n                <TableCell>\n                  <ReportItems>\n                    <Textbox Name=\"Textbox25\">\n                      <Value>DESCRIPTION<\/Value>\n                      <Style>\n                        <TextAlign>Left<\/TextAlign>\n                        <BorderStyle>\n                          <Default>None<\/Default>\n                          <Top>Solid<\/Top>\n                          <Bottom>Solid<\/Bottom>\n                          <Left>Solid<\/Left>\n                          <Right>None<\/Right>\n                        <\/BorderStyle>\n                        <FontWeight>Bold<\/FontWeight>\n                        <BorderColor>\n                          <Left>Lightgrey<\/Left>\n                          <Top>Lightgrey<\/Top>\n                          <Bottom>Lightgrey<\/Bottom>\n                        <\/BorderColor>\n                        <BorderWidth />\n                        <PaddingLeft>2pt<\/PaddingLeft>\n                        <PaddingRight>2pt<\/PaddingRight>\n                        <VerticalAlign>Middle<\/VerticalAlign>\n                        <FontSize>9pt<\/FontSize>\n                      <\/Style>\n                    <\/Textbox>\n                  <\/ReportItems>\n                <\/TableCell>\n                <TableCell>\n                  <ReportItems>\n                    <Textbox Name=\"Textbox26\">\n                      <Value>UNIT<\/Value>\n                      <Style>\n                        <TextAlign>Left<\/TextAlign>\n                        <BorderStyle>\n                          <Default>None<\/Default>\n                          <Top>Solid<\/Top>\n                          <Bottom>Solid<\/Bottom>\n                          <Left>Solid<\/Left>\n                          <Right>None<\/Right>\n                        <\/BorderStyle>\n                        <FontWeight>Bold<\/FontWeight>\n                        <BorderColor>\n                          <Left>Lightgrey<\/Left>\n                          <Top>Lightgrey<\/Top>\n                          <Bottom>Lightgrey<\/Bottom>\n                        <\/BorderColor>\n                        <BorderWidth />\n                        <PaddingLeft>2pt<\/PaddingLeft>\n                        <PaddingRight>2pt<\/PaddingRight>\n                        <VerticalAlign>Middle<\/VerticalAlign>\n                        <FontSize>9pt<\/FontSize>\n                      <\/Style>\n                    <\/Textbox>\n                  <\/ReportItems>\n                <\/TableCell>\n                <TableCell>\n                  <ReportItems>\n                    <Textbox Name=\"Textbox27\">\n                      <Value>QTY<\/Value>\n                      <Style>\n                        <TextAlign>Center<\/TextAlign>\n                        <BorderStyle>\n                          <Default>None<\/Default>\n                          <Top>Solid<\/Top>\n                          <Bottom>Solid<\/Bottom>\n                          <Left>Solid<\/Left>\n                          <Right>None<\/Right>\n                        <\/BorderStyle>\n                        <FontWeight>Bold<\/FontWeight>\n                        <BorderColor>\n                          <Left>Lightgrey<\/Left>\n                          <Top>Lightgrey<\/Top>\n                          <Bottom>Lightgrey<\/Bottom>\n                        <\/BorderColor>\n                        <BorderWidth />\n                        <PaddingLeft>2pt<\/PaddingLeft>\n                        <PaddingRight>2pt<\/PaddingRight>\n                        <VerticalAlign>Middle<\/VerticalAlign>\n                        <FontSize>9pt<\/FontSize>\n                      <\/Style>\n                    <\/Textbox>\n                  <\/ReportItems>\n                <\/TableCell>\n                <TableCell>\n                  <ReportItems>\n                    <Textbox Name=\"Textbox28\">\n                      <Value>UNIT PRICE<\/Value>\n                      <Style>\n                        <TextAlign>Right<\/TextAlign>\n                        <BorderStyle>\n                          <Default>None<\/Default>\n                          <Top>Solid<\/Top>\n                          <Bottom>Solid<\/Bottom>\n                          <Left>Solid<\/Left>\n                          <Right>None<\/Right>\n                        <\/BorderStyle>\n                        <FontWeight>Bold<\/FontWeight>\n                        <BorderColor>\n                          <Left>Lightgrey<\/Left>\n                          <Top>Lightgrey<\/Top>\n                          <Bottom>Lightgrey<\/Bottom>\n                        <\/BorderColor>\n                        <BorderWidth />\n                        <PaddingLeft>2pt<\/PaddingLeft>\n                        <PaddingRight>2pt<\/PaddingRight>\n                        <VerticalAlign>Middle<\/VerticalAlign>\n                        <FontSize>9pt<\/FontSize>\n                      <\/Style>\n                    <\/Textbox>\n                  <\/ReportItems>\n                <\/TableCell>\n                <TableCell>\n                  <ReportItems>\n                    <Textbox Name=\"Textbox29\">\n                      <Value>AMOUNT<\/Value>\n                      <Style>\n                        <TextAlign>Right<\/TextAlign>\n                        <BorderStyle>\n                          <Default>None<\/Default>\n                          <Top>Solid<\/Top>\n                          <Bottom>Solid<\/Bottom>\n                          <Left>Solid<\/Left>\n                          <Right>Solid<\/Right>\n                        <\/BorderStyle>\n                        <FontWeight>Bold<\/FontWeight>\n                        <BorderColor>\n                          <Left>Lightgrey<\/Left>\n                          <Top>Lightgrey<\/Top>\n                          <Bottom>Lightgrey<\/Bottom>\n                          <Default>Lightgrey<\/Default>\n                          <Right>Lightgrey<\/Right>\n                        <\/BorderColor>\n                        <BorderWidth />\n                        <PaddingLeft>2pt<\/PaddingLeft>\n                        <PaddingRight>2pt<\/PaddingRight>\n                        <VerticalAlign>Middle<\/VerticalAlign>\n                        <FontSize>9pt<\/FontSize>\n                      <\/Style>\n                    <\/Textbox>\n                  <\/ReportItems>\n                <\/TableCell>\n                <TableCell>\n                  <ReportItems>\n                    <Textbox Name=\"Textbox47\">\n                      <Value>VAT%<\/Value>\n                      <Style xmlns=\"http://schemas.microsoft.com/sqlserver/reporting/2005/01/reportdefinition\">\n                        <TextAlign>Right<\/TextAlign>\n                        <BorderStyle>\n                          <Default>None<\/Default>\n                          <Top>Solid<\/Top>\n                          <Bottom>Solid<\/Bottom>\n                          <Left>Solid<\/Left>\n                          <Right>Solid<\/Right>\n                        <\/BorderStyle>\n                        <FontWeight>Bold<\/FontWeight>\n                        <BorderColor>\n                          <Left>Lightgrey<\/Left>\n                          <Top>Lightgrey<\/Top>\n                          <Bottom>Lightgrey<\/Bottom>\n                          <Default>Lightgrey<\/Default>\n                          <Right>Lightgrey<\/Right>\n                        <\/BorderColor>\n                        <BorderWidth />\n                        <PaddingLeft>2pt<\/PaddingLeft>\n                        <PaddingRight>2pt<\/PaddingRight>\n                        <VerticalAlign>Middle<\/VerticalAlign>\n                        <FontSize>9pt<\/FontSize>\n                      <\/Style>\n                    <\/Textbox>\n                  <\/ReportItems>\n                <\/TableCell>\n                <TableCell>\n                  <ReportItems>\n                    <Textbox Name=\"Textbox50\">\n                      <Value>VAT<\/Value>\n                      <Style xmlns=\"http://schemas.microsoft.com/sqlserver/reporting/2005/01/reportdefinition\">\n                        <TextAlign>Right<\/TextAlign>\n                        <BorderStyle>\n                          <Default>None<\/Default>\n                          <Top>Solid<\/Top>\n                          <Bottom>Solid<\/Bottom>\n                          <Left>Solid<\/Left>\n                          <Right>Solid<\/Right>\n                        <\/BorderStyle>\n                        <FontWeight>Bold<\/FontWeight>\n                        <BorderColor>\n                          <Left>Lightgrey<\/Left>\n                          <Top>Lightgrey<\/Top>\n                          <Bottom>Lightgrey<\/Bottom>\n                          <Default>Lightgrey<\/Default>\n                          <Right>Lightgrey<\/Right>\n                        <\/BorderColor>\n                        <BorderWidth />\n                        <PaddingLeft>2pt<\/PaddingLeft>\n                        <PaddingRight>2pt<\/PaddingRight>\n                        <VerticalAlign>Middle<\/VerticalAlign>\n                        <FontSize>9pt<\/FontSize>\n                      <\/Style>\n                    <\/Textbox>\n                  <\/ReportItems>\n                <\/TableCell>\n                <TableCell>\n                  <ReportItems>\n                    <Textbox Name=\"Textbox53\">\n                      <Value>NET TOTAL<\/Value>\n                      <Style xmlns=\"http://schemas.microsoft.com/sqlserver/reporting/2005/01/reportdefinition\">\n                        <TextAlign>Right<\/TextAlign>\n                        <BorderStyle>\n                          <Default>None<\/Default>\n                          <Top>Solid<\/Top>\n                          <Bottom>Solid<\/Bottom>\n                          <Left>Solid<\/Left>\n                          <Right>Solid<\/Right>\n                        <\/BorderStyle>\n                        <FontWeight>Bold<\/FontWeight>\n                        <BorderColor>\n                          <Left>Lightgrey<\/Left>\n                          <Top>Lightgrey<\/Top>\n                          <Bottom>Lightgrey<\/Bottom>\n                          <Default>Lightgrey<\/Default>\n                          <Right>Lightgrey<\/Right>\n                        <\/BorderColor>\n                        <BorderWidth />\n                        <PaddingLeft>2pt<\/PaddingLeft>\n                        <PaddingRight>2pt<\/PaddingRight>\n                        <VerticalAlign>Middle<\/VerticalAlign>\n                        <FontSize>9pt<\/FontSize>\n                      <\/Style>\n                    <\/Textbox>\n                  <\/ReportItems>\n                <\/TableCell>\n              <\/TableCells>\n            <\/TableRow>\n          <\/TableRows>\n          <RepeatOnNewPage>true<\/RepeatOnNewPage>\n        <\/Header>\n        <Details>\n          <TableRows>\n            <TableRow>\n              <Height>12.2pt<\/Height>\n              <TableCells>\n                <TableCell>\n                  <ReportItems>\n                    <Textbox Name=\"Textbox10\">\n                      <Value>=Fields!SlNo.Value<\/Value>\n                      <Style xmlns=\"http://schemas.microsoft.com/sqlserver/reporting/2005/01/reportdefinition\">\n                        <BorderStyle>\n                          <Default>None<\/Default>\n                          <Top>None<\/Top>\n                          <Bottom>None<\/Bottom>\n                          <Left>Solid<\/Left>\n                          <Right>None<\/Right>\n                        <\/BorderStyle>\n                        <BorderColor>\n                          <Left>Lightgrey<\/Left>\n                          <Top>Lightgrey<\/Top>\n                          <Bottom>Lightgrey<\/Bottom>\n                          <Default>Lightgrey<\/Default>\n                          <Right>Lightgrey<\/Right>\n                        <\/BorderColor>\n                        <BorderWidth />\n                        <TextAlign>Center<\/TextAlign>\n                        <PaddingLeft>4pt<\/PaddingLeft>\n                        <PaddingRight>4pt<\/PaddingRight>\n                        <VerticalAlign>Middle<\/VerticalAlign>\n                        <PaddingTop>2pt<\/PaddingTop>\n                        <FontSize>9pt<\/FontSize>\n                      <\/Style>\n                    <\/Textbox>\n                  <\/ReportItems>\n                <\/TableCell>\n                <TableCell>\n                  <ReportItems>\n                    <Textbox Name=\"Textbox30\">\n                      <Value>=Right(Fields!itembarcode.Value, 10)<\/Value>\n                      <CanGrow>true<\/CanGrow>\n                      <Style>\n                        <BorderStyle>\n                          <Default>None<\/Default>\n                          <Top>None<\/Top>\n                          <Bottom>None<\/Bottom>\n                          <Left>Solid<\/Left>\n                          <Right>None<\/Right>\n                        <\/BorderStyle>\n                        <BorderColor>\n                          <Left>Lightgrey<\/Left>\n                          <Top>Lightgrey<\/Top>\n                          <Bottom>Lightgrey<\/Bottom>\n                          <Default>Lightgrey<\/Default>\n                          <Right>Lightgrey<\/Right>\n                        <\/BorderColor>\n                        <BorderWidth />\n                        <TextAlign>Left<\/TextAlign>\n                        <PaddingLeft>4pt<\/PaddingLeft>\n                        <PaddingRight>4pt<\/PaddingRight>\n                        <VerticalAlign>Middle<\/VerticalAlign>\n                        <PaddingTop>2pt<\/PaddingTop>\n                        <FontSize>9pt<\/FontSize>\n                      <\/Style>\n                    <\/Textbox>\n                  <\/ReportItems>\n                <\/TableCell>\n                <TableCell>\n                  <ReportItems>\n                    <Textbox Name=\"Textbox31\">\n                      <Value>=Fields!description.Value<\/Value>\n                      <CanGrow>true<\/CanGrow>\n                      <Style>\n                        <BorderStyle>\n                          <Default>None<\/Default>\n                          <Top>None<\/Top>\n                          <Bottom>None<\/Bottom>\n                          <Left>Solid<\/Left>\n                          <Right>None<\/Right>\n                        <\/BorderStyle>\n                        <BorderColor>\n                          <Left>Lightgrey<\/Left>\n                          <Top>Lightgrey<\/Top>\n                          <Bottom>Lightgrey<\/Bottom>\n                          <Default>Lightgrey<\/Default>\n                          <Right>Lightgrey<\/Right>\n                        <\/BorderColor>\n                        <BorderWidth />\n                        <TextAlign>Left<\/TextAlign>\n                        <PaddingLeft>4pt<\/PaddingLeft>\n                        <PaddingRight>4pt<\/PaddingRight>\n                        <VerticalAlign>Middle<\/VerticalAlign>\n                        <PaddingTop>2pt<\/PaddingTop>\n                        <FontSize>9pt<\/FontSize>\n                      <\/Style>\n                    <\/Textbox>\n                  <\/ReportItems>\n                <\/TableCell>\n                <TableCell>\n                  <ReportItems>\n                    <Textbox Name=\"Textbox32\">\n                      <Value>=Fields!Unit.Value<\/Value>\n                      <CanGrow>true<\/CanGrow>\n                      <Style>\n                        <BorderStyle>\n                          <Default>None<\/Default>\n                          <Top>None<\/Top>\n                          <Bottom>None<\/Bottom>\n                          <Left>Solid<\/Left>\n                          <Right>None<\/Right>\n                        <\/BorderStyle>\n                        <BorderColor>\n                          <Left>Lightgrey<\/Left>\n                          <Top>Lightgrey<\/Top>\n                          <Bottom>Lightgrey<\/Bottom>\n                          <Default>Lightgrey<\/Default>\n                          <Right>Lightgrey<\/Right>\n                        <\/BorderColor>\n                        <BorderWidth />\n                        <TextAlign>Left<\/TextAlign>\n                        <PaddingLeft>4pt<\/PaddingLeft>\n                        <PaddingRight>4pt<\/PaddingRight>\n                        <VerticalAlign>Middle<\/VerticalAlign>\n                        <PaddingTop>2pt<\/PaddingTop>\n                        <FontSize>9pt<\/FontSize>\n                      <\/Style>\n                    <\/Textbox>\n                  <\/ReportItems>\n                <\/TableCell>\n                <TableCell>\n                  <ReportItems>\n                    <Textbox Name=\"Textbox33\">\n                      <Value>=Convert.ToDecimal(Fields!qty.Value)<\/Value>\n                      <CanGrow>true<\/CanGrow>\n                      <Style>\n                        <BorderStyle>\n                          <Default>None<\/Default>\n                          <Top>None<\/Top>\n                          <Bottom>None<\/Bottom>\n                          <Left>Solid<\/Left>\n                          <Right>None<\/Right>\n                        <\/BorderStyle>\n                        <BorderColor>\n                          <Left>Lightgrey<\/Left>\n                          <Top>Lightgrey<\/Top>\n                          <Bottom>Lightgrey<\/Bottom>\n                          <Default>Lightgrey<\/Default>\n                          <Right>Lightgrey<\/Right>\n                        <\/BorderColor>\n                        <BorderWidth />\n                        <TextAlign>Center<\/TextAlign>\n                        <PaddingLeft>4pt<\/PaddingLeft>\n                        <PaddingRight>4pt<\/PaddingRight>\n                        <VerticalAlign>Middle<\/VerticalAlign>\n                        <PaddingTop>2pt<\/PaddingTop>\n                        <Format>0.00<\/Format>\n                        <FontSize>9pt<\/FontSize>\n                      <\/Style>\n                    <\/Textbox>\n                  <\/ReportItems>\n                <\/TableCell>\n                <TableCell>\n                  <ReportItems>\n                    <Textbox Name=\"Textbox34\">\n                      <Value>=Convert.ToDecimal(Fields!unitprice.Value)<\/Value>\n                      <CanGrow>true<\/CanGrow>\n                      <Style>\n                        <BorderStyle>\n                          <Default>None<\/Default>\n                          <Top>None<\/Top>\n                          <Bottom>None<\/Bottom>\n                          <Left>Solid<\/Left>\n                          <Right>None<\/Right>\n                        <\/BorderStyle>\n                        <BorderColor>\n                          <Left>Lightgrey<\/Left>\n                          <Top>Lightgrey<\/Top>\n                          <Bottom>Lightgrey<\/Bottom>\n                          <Default>Lightgrey<\/Default>\n                          <Right>Lightgrey<\/Right>\n                        <\/BorderColor>\n                        <BorderWidth />\n                        <TextAlign>Right<\/TextAlign>\n                        <PaddingLeft>4pt<\/PaddingLeft>\n                        <PaddingRight>4pt<\/PaddingRight>\n                        <VerticalAlign>Middle<\/VerticalAlign>\n                        <PaddingTop>2pt<\/PaddingTop>\n                        <Format>0.00<\/Format>\n                        <FontSize>9pt<\/FontSize>\n                      <\/Style>\n                    <\/Textbox>\n                  <\/ReportItems>\n                <\/TableCell>\n                <TableCell>\n                  <ReportItems>\n                    <Textbox Name=\"Textbox35\">\n                      <Value>=Convert.ToDecimal(Fields!total.Value)<\/Value>\n                      <CanGrow>true<\/CanGrow>\n                      <Style>\n                        <BorderStyle>\n                          <Default>None<\/Default>\n                          <Top>None<\/Top>\n                          <Bottom>None<\/Bottom>\n                          <Left>Solid<\/Left>\n                          <Right>Solid<\/Right>\n                        <\/BorderStyle>\n                        <BorderColor>\n                          <Left>Lightgrey<\/Left>\n                          <Top>Lightgrey<\/Top>\n                          <Bottom>Lightgrey<\/Bottom>\n                          <Default>Lightgrey<\/Default>\n                          <Right>Lightgrey<\/Right>\n                        <\/BorderColor>\n                        <BorderWidth />\n                        <TextAlign>Right<\/TextAlign>\n                        <PaddingLeft>4pt<\/PaddingLeft>\n                        <PaddingRight>4pt<\/PaddingRight>\n                        <VerticalAlign>Middle<\/VerticalAlign>\n                        <PaddingTop>2pt<\/PaddingTop>\n                        <Format>0.00<\/Format>\n                        <FontSize>9pt<\/FontSize>\n                      <\/Style>\n                    <\/Textbox>\n                  <\/ReportItems>\n                <\/TableCell>\n                <TableCell>\n                  <ReportItems>\n                    <Textbox Name=\"Textbox48\">\n                      <Value>=Convert.ToDecimal(Fields!TaxPer.Value)<\/Value>\n                      <Style xmlns=\"http://schemas.microsoft.com/sqlserver/reporting/2005/01/reportdefinition\">\n                        <BorderStyle>\n                          <Default>None<\/Default>\n                          <Top>None<\/Top>\n                          <Bottom>None<\/Bottom>\n                          <Left>Solid<\/Left>\n                          <Right>Solid<\/Right>\n                        <\/BorderStyle>\n                        <BorderColor>\n                          <Left>Lightgrey<\/Left>\n                          <Top>Lightgrey<\/Top>\n                          <Bottom>Lightgrey<\/Bottom>\n                          <Default>Lightgrey<\/Default>\n                          <Right>Lightgrey<\/Right>\n                        <\/BorderColor>\n                        <BorderWidth />\n                        <TextAlign>Right<\/TextAlign>\n                        <PaddingLeft>4pt<\/PaddingLeft>\n                        <PaddingRight>4pt<\/PaddingRight>\n                        <VerticalAlign>Middle<\/VerticalAlign>\n                        <PaddingTop>2pt<\/PaddingTop>\n                        <Format>0.00<\/Format>\n                        <FontSize>9pt<\/FontSize>\n                      <\/Style>\n                    <\/Textbox>\n                  <\/ReportItems>\n                <\/TableCell>\n                <TableCell>\n                  <ReportItems>\n                    <Textbox Name=\"Textbox51\">\n                      <Value>=Fields!Tax.Value<\/Value>\n                      <Style xmlns=\"http://schemas.microsoft.com/sqlserver/reporting/2005/01/reportdefinition\">\n                        <BorderStyle>\n                          <Default>None<\/Default>\n                          <Top>None<\/Top>\n                          <Bottom>None<\/Bottom>\n                          <Left>Solid<\/Left>\n                          <Right>Solid<\/Right>\n                        <\/BorderStyle>\n                        <BorderColor>\n                          <Left>Lightgrey<\/Left>\n                          <Top>Lightgrey<\/Top>\n                          <Bottom>Lightgrey<\/Bottom>\n                          <Default>Lightgrey<\/Default>\n                          <Right>Lightgrey<\/Right>\n                        <\/BorderColor>\n                        <BorderWidth />\n                        <TextAlign>Right<\/TextAlign>\n                        <PaddingLeft>4pt<\/PaddingLeft>\n                        <PaddingRight>4pt<\/PaddingRight>\n                        <VerticalAlign>Middle<\/VerticalAlign>\n                        <PaddingTop>2pt<\/PaddingTop>\n                        <Format>0.00<\/Format>\n                        <FontSize>9pt<\/FontSize>\n                      <\/Style>\n                    <\/Textbox>\n                  <\/ReportItems>\n                <\/TableCell>\n                <TableCell>\n                  <ReportItems>\n                    <Textbox Name=\"Textbox54\">\n                      <Value>=Convert.ToDecimal(Fields!NetTotal.Value)<\/Value>\n                      <Style xmlns=\"http://schemas.microsoft.com/sqlserver/reporting/2005/01/reportdefinition\">\n                        <BorderStyle>\n                          <Default>None<\/Default>\n                          <Top>None<\/Top>\n                          <Bottom>None<\/Bottom>\n                          <Left>Solid<\/Left>\n                          <Right>Solid<\/Right>\n                        <\/BorderStyle>\n                        <BorderColor>\n                          <Left>Lightgrey<\/Left>\n                          <Top>Lightgrey<\/Top>\n                          <Bottom>Lightgrey<\/Bottom>\n                          <Default>Lightgrey<\/Default>\n                          <Right>Lightgrey<\/Right>\n                        <\/BorderColor>\n                        <BorderWidth />\n                        <TextAlign>Right<\/TextAlign>\n                        <PaddingLeft>4pt<\/PaddingLeft>\n                        <PaddingRight>4pt<\/PaddingRight>\n                        <VerticalAlign>Middle<\/VerticalAlign>\n                        <PaddingTop>2pt<\/PaddingTop>\n                        <Format>0.00<\/Format>\n                        <FontSize>9pt<\/FontSize>\n                      <\/Style>\n                    <\/Textbox>\n                  <\/ReportItems>\n                <\/TableCell>\n              <\/TableCells>\n            <\/TableRow>\n          <\/TableRows>\n        <\/Details>\n        <Left>10.2pt<\/Left>\n        <Top>0.8pt<\/Top>\n        <Footer>\n          <TableRows>\n            <TableRow>\n              <Height>2.5pt<\/Height>\n              <TableCells>\n                <TableCell>\n                  <ReportItems>\n                    <Textbox Name=\"Textbox14\">\n                      <Style>\n                        <BorderStyle>\n                          <Default>None<\/Default>\n                          <Left>None<\/Left>\n                          <Right>None<\/Right>\n                          <Top>Solid<\/Top>\n                          <Bottom>None<\/Bottom>\n                        <\/BorderStyle>\n                        <BorderColor>\n                          <Default>Lightgrey<\/Default>\n                          <Left>Lightgrey<\/Left>\n                          <Right>Lightgrey<\/Right>\n                          <Top>Lightgrey<\/Top>\n                          <Bottom>Lightgrey<\/Bottom>\n                        <\/BorderColor>\n                        <BorderWidth />\n                      <\/Style>\n                      <Value>\n                      <\/Value>\n                    <\/Textbox>\n                  <\/ReportItems>\n                <\/TableCell>\n                <TableCell>\n                  <ReportItems>\n                    <Textbox Name=\"Textbox16\">\n                      <Style>\n                        <BorderStyle>\n                          <Default>None<\/Default>\n                          <Left>None<\/Left>\n                          <Right>None<\/Right>\n                          <Top>Solid<\/Top>\n                          <Bottom>None<\/Bottom>\n                        <\/BorderStyle>\n                        <BorderColor>\n                          <Default>Lightgrey<\/Default>\n                          <Left>Lightgrey<\/Left>\n                          <Right>Lightgrey<\/Right>\n                          <Top>Lightgrey<\/Top>\n                          <Bottom>Lightgrey<\/Bottom>\n                        <\/BorderColor>\n                        <BorderWidth />\n                      <\/Style>\n                      <Value>\n                      <\/Value>\n                    <\/Textbox>\n                  <\/ReportItems>\n                <\/TableCell>\n                <TableCell>\n                  <ReportItems>\n                    <Textbox Name=\"Textbox17\">\n                      <Style>\n                        <BorderStyle>\n                          <Default>None<\/Default>\n                          <Left>None<\/Left>\n                          <Right>None<\/Right>\n                          <Top>Solid<\/Top>\n                          <Bottom>None<\/Bottom>\n                        <\/BorderStyle>\n                        <BorderColor>\n                          <Default>Lightgrey<\/Default>\n                          <Left>Lightgrey<\/Left>\n                          <Right>Lightgrey<\/Right>\n                          <Top>Lightgrey<\/Top>\n                          <Bottom>Lightgrey<\/Bottom>\n                        <\/BorderColor>\n                        <BorderWidth />\n                      <\/Style>\n                      <Value>\n                      <\/Value>\n                    <\/Textbox>\n                  <\/ReportItems>\n                <\/TableCell>\n                <TableCell>\n                  <ReportItems>\n                    <Textbox Name=\"Textbox19\">\n                      <Style>\n                        <BorderStyle>\n                          <Default>None<\/Default>\n                          <Left>None<\/Left>\n                          <Right>None<\/Right>\n                          <Top>Solid<\/Top>\n                          <Bottom>None<\/Bottom>\n                        <\/BorderStyle>\n                        <BorderColor>\n                          <Default>Lightgrey<\/Default>\n                          <Left>Lightgrey<\/Left>\n                          <Right>Lightgrey<\/Right>\n                          <Top>Lightgrey<\/Top>\n                          <Bottom>Lightgrey<\/Bottom>\n                        <\/BorderColor>\n                        <BorderWidth />\n                      <\/Style>\n                      <Value>\n                      <\/Value>\n                    <\/Textbox>\n                  <\/ReportItems>\n                <\/TableCell>\n                <TableCell>\n                  <ReportItems>\n                    <Textbox Name=\"Textbox21\">\n                      <Style>\n                        <BorderStyle>\n                          <Default>None<\/Default>\n                          <Left>None<\/Left>\n                          <Right>None<\/Right>\n                          <Top>Solid<\/Top>\n                          <Bottom>None<\/Bottom>\n                        <\/BorderStyle>\n                        <BorderColor>\n                          <Default>Lightgrey<\/Default>\n                          <Left>Lightgrey<\/Left>\n                          <Right>Lightgrey<\/Right>\n                          <Top>Lightgrey<\/Top>\n                          <Bottom>Lightgrey<\/Bottom>\n                        <\/BorderColor>\n                        <BorderWidth />\n                      <\/Style>\n                      <Value>\n                      <\/Value>\n                    <\/Textbox>\n                  <\/ReportItems>\n                <\/TableCell>\n                <TableCell>\n                  <ReportItems>\n                    <Textbox Name=\"Textbox36\">\n                      <Style>\n                        <BorderStyle>\n                          <Default>None<\/Default>\n                          <Left>None<\/Left>\n                          <Right>None<\/Right>\n                          <Top>Solid<\/Top>\n                          <Bottom>None<\/Bottom>\n                        <\/BorderStyle>\n                        <BorderColor>\n                          <Default>Lightgrey<\/Default>\n                          <Left>Lightgrey<\/Left>\n                          <Right>Lightgrey<\/Right>\n                          <Top>Lightgrey<\/Top>\n                          <Bottom>Lightgrey<\/Bottom>\n                        <\/BorderColor>\n                        <BorderWidth />\n                      <\/Style>\n                      <Value>\n                      <\/Value>\n                    <\/Textbox>\n                  <\/ReportItems>\n                <\/TableCell>\n                <TableCell>\n                  <ReportItems>\n                    <Textbox Name=\"Textbox40\">\n                      <Style>\n                        <BorderStyle>\n                          <Default>None<\/Default>\n                          <Left>None<\/Left>\n                          <Right>None<\/Right>\n                          <Top>Solid<\/Top>\n                          <Bottom>None<\/Bottom>\n                        <\/BorderStyle>\n                        <BorderColor>\n                          <Default>Lightgrey<\/Default>\n                          <Left>Lightgrey<\/Left>\n                          <Right>Lightgrey<\/Right>\n                          <Top>Lightgrey<\/Top>\n                          <Bottom>Lightgrey<\/Bottom>\n                        <\/BorderColor>\n                        <BorderWidth />\n                      <\/Style>\n                      <Value>\n                      <\/Value>\n                    <\/Textbox>\n                  <\/ReportItems>\n                <\/TableCell>\n                <TableCell>\n                  <ReportItems>\n                    <Textbox Name=\"Textbox49\">\n                      <Value>\n                      <\/Value>\n                      <Style xmlns=\"http://schemas.microsoft.com/sqlserver/reporting/2005/01/reportdefinition\">\n                        <BorderStyle>\n                          <Default>None<\/Default>\n                          <Left>None<\/Left>\n                          <Right>None<\/Right>\n                          <Top>Solid<\/Top>\n                          <Bottom>None<\/Bottom>\n                        <\/BorderStyle>\n                        <BorderColor>\n                          <Default>Lightgrey<\/Default>\n                          <Left>Lightgrey<\/Left>\n                          <Right>Lightgrey<\/Right>\n                          <Top>Lightgrey<\/Top>\n                          <Bottom>Lightgrey<\/Bottom>\n                        <\/BorderColor>\n                        <BorderWidth />\n                      <\/Style>\n                    <\/Textbox>\n                  <\/ReportItems>\n                <\/TableCell>\n                <TableCell>\n                  <ReportItems>\n                    <Textbox Name=\"Textbox52\">\n                      <Value>\n                      <\/Value>\n                      <Style xmlns=\"http://schemas.microsoft.com/sqlserver/reporting/2005/01/reportdefinition\">\n                        <BorderStyle>\n                          <Default>None<\/Default>\n                          <Left>None<\/Left>\n                          <Right>None<\/Right>\n                          <Top>Solid<\/Top>\n                          <Bottom>None<\/Bottom>\n                        <\/BorderStyle>\n                        <BorderColor>\n                          <Default>Lightgrey<\/Default>\n                          <Left>Lightgrey<\/Left>\n                          <Right>Lightgrey<\/Right>\n                          <Top>Lightgrey<\/Top>\n                          <Bottom>Lightgrey<\/Bottom>\n                        <\/BorderColor>\n                        <BorderWidth />\n                      <\/Style>\n                    <\/Textbox>\n                  <\/ReportItems>\n                <\/TableCell>\n                <TableCell>\n                  <ReportItems>\n                    <Textbox Name=\"Textbox55\">\n                      <Value>\n                      <\/Value>\n                      <Style xmlns=\"http://schemas.microsoft.com/sqlserver/reporting/2005/01/reportdefinition\">\n                        <BorderStyle>\n                          <Default>None<\/Default>\n                          <Left>None<\/Left>\n                          <Right>None<\/Right>\n                          <Top>Solid<\/Top>\n                          <Bottom>None<\/Bottom>\n                        <\/BorderStyle>\n                        <BorderColor>\n                          <Default>Lightgrey<\/Default>\n                          <Left>Lightgrey<\/Left>\n                          <Right>Lightgrey<\/Right>\n                          <Top>Lightgrey<\/Top>\n                          <Bottom>Lightgrey<\/Bottom>\n                        <\/BorderColor>\n                        <BorderWidth />\n                      <\/Style>\n                    <\/Textbox>\n                  <\/ReportItems>\n                <\/TableCell>\n              <\/TableCells>\n            <\/TableRow>\n          <\/TableRows>\n          <RepeatOnNewPage>true<\/RepeatOnNewPage>\n        <\/Footer>\n      <\/Table>\n    <\/ReportItems>\n    <Columns>1<\/Columns>\n  <\/Body>\n  <DataSets>\n    <DataSet Name=\"MyData\">\n      <Query>\n        <DataSourceName>DummyDataSource<\/DataSourceName>\n        <CommandText>\n        <\/CommandText>\n      <\/Query>\n      <Fields>\n        <Field Name=\"SlNo\">\n          <DataField>SlNo<\/DataField>\n          <rd:TypeName>System.String<\/rd:TypeName>\n        <\/Field>\n        <Field Name=\"itembarcode\">\n          <DataField>itembarcode<\/DataField>\n          <rd:TypeName>System.String<\/rd:TypeName>\n        <\/Field>\n        <Field Name=\"description\">\n          <DataField>description<\/DataField>\n          <rd:TypeName>System.String<\/rd:TypeName>\n        <\/Field>\n        <Field Name=\"qty\">\n          <DataField>qty<\/DataField>\n          <rd:TypeName>System.String<\/rd:TypeName>\n        <\/Field>\n        <Field Name=\"total\">\n          <DataField>total<\/DataField>\n          <rd:TypeName>System.String<\/rd:TypeName>\n        <\/Field>\n        <Field Name=\"Unit\">\n          <DataField>Unit<\/DataField>\n          <rd:TypeName>System.String<\/rd:TypeName>\n        <\/Field>\n        <Field Name=\"unitprice\">\n          <DataField>unitprice<\/DataField>\n          <rd:TypeName>System.String<\/rd:TypeName>\n        <\/Field>\n        <Field Name=\"CF\">\n          <DataField>CF<\/DataField>\n          <rd:TypeName>System.String<\/rd:TypeName>\n        <\/Field>\n        <Field Name=\"CP\">\n          <DataField>CP<\/DataField>\n        <\/Field>\n        <Field Name=\"Tax\">\n          <DataField>Tax<\/DataField>\n        <\/Field>\n        <Field Name=\"TaxPer\">\n          <DataField>TaxPer<\/DataField>\n        <\/Field>\n        <Field Name=\"NetTotal\">\n          <DataField>NetTotal<\/DataField>\n        <\/Field>\n      <\/Fields>\n    <\/DataSet>\n  <\/DataSets>\n  <rd:ReportID>7o61371l-7o61-7o61-7o61-7o61371l7y40<\/rd:ReportID>\n  <LeftMargin>0in<\/LeftMargin>\n  <Width>8.5in<\/Width>\n  <InteractiveHeight>11in<\/InteractiveHeight>\n  <Language>en-US<\/Language>\n  <TopMargin>0in<\/TopMargin>\n  <PageHeader>\n    <Height>157.7pt<\/Height>\n    <ReportItems>\n      <Textbox Name=\"Textbox1\">\n        <Height>13.50pt<\/Height>\n        <Width>113.60pt<\/Width>\n        <Value>=Parameters!TRN.Value<\/Value>\n        <Left>265.40pt<\/Left>\n        <Top>69.40pt<\/Top>\n        <Style>\n          <BorderStyle />\n          <BorderColor />\n          <BorderWidth />\n          <FontFamily>Arial<\/FontFamily>\n          <TextAlign>Left<\/TextAlign>\n          <VerticalAlign>Middle<\/VerticalAlign>\n        <\/Style>\n      <\/Textbox>\n      <Textbox Name=\"Textbox6\" xmlns=\"http://schemas.microsoft.com/sqlserver/reporting/2005/01/reportdefinition\">\n        <Height>16.50pt<\/Height>\n        <Width>131.34pt<\/Width>\n        <Value>CASH INVOICE<\/Value>\n        <Left>225.0pt<\/Left>\n        <Top>88.8pt<\/Top>\n        <Style>\n          <TextAlign>Center<\/TextAlign>\n          <FontSize>14pt<\/FontSize>\n          <BorderStyle />\n          <BorderColor />\n          <BorderWidth />\n          <TextDecoration>Underline<\/TextDecoration>\n        <\/Style>\n      <\/Textbox>\n      <Textbox Name=\"Textbox12\" xmlns=\"http://schemas.microsoft.com/sqlserver/reporting/2005/01/reportdefinition\">\n        <Height>14.26pt<\/Height>\n        <Width>162.99pt<\/Width>\n        <Value>= \"INVOICE NO : \" &amp;Parameters!TranNo.Value<\/Value>\n        <Left>10.5pt<\/Left>\n        <Top>88.8pt<\/Top>\n        <Style>\n          <BorderStyle />\n          <BorderColor />\n          <BorderWidth />\n          <FontWeight>Bold<\/FontWeight>\n          <FontSize>10pt<\/FontSize>\n          <VerticalAlign>Middle<\/VerticalAlign>\n        <\/Style>\n      <\/Textbox>\n      <Textbox Name=\"Textbox15\">\n        <Height>14.25pt<\/Height>\n        <Width>153.35pt<\/Width>\n        <Value>=Parameters!Date.Value<\/Value>\n        <Left>421.4pt<\/Left>\n        <Top>88.8pt<\/Top>\n        <Style>\n          <BorderStyle />\n          <BorderColor />\n          <BorderWidth />\n          <TextAlign>Right<\/TextAlign>\n          <VerticalAlign>Middle<\/VerticalAlign>\n        <\/Style>\n      <\/Textbox>\n      <Textbox Name=\"Textbox7\" xmlns=\"http://schemas.microsoft.com/sqlserver/reporting/2005/01/reportdefinition\">\n        <Height>17.93pt<\/Height>\n        <Width>564.07pt<\/Width>\n        <Value>=\"M/s  : \" &amp; Parameters!CustomerName.Value<\/Value>\n        <Left>10.5pt<\/Left>\n        <Top>119.9pt<\/Top>\n        <Style>\n          <TextAlign>Left<\/TextAlign>\n          <FontSize>11pt<\/FontSize>\n          <FontWeight>Bold<\/FontWeight>\n          <BorderStyle>\n            <Default>None<\/Default>\n            <Left>None<\/Left>\n            <Right>None<\/Right>\n            <Top>None<\/Top>\n            <Bottom>None<\/Bottom>\n          <\/BorderStyle>\n          <BorderColor />\n          <BorderWidth />\n          <VerticalAlign>Middle<\/VerticalAlign>\n        <\/Style>\n      <\/Textbox>\n      <Textbox Name=\"Textbox23\" xmlns=\"http://schemas.microsoft.com/sqlserver/reporting/2005/01/reportdefinition\">\n        <Height>37.53pt<\/Height>\n        <Width>564.82pt<\/Width>\n        <Value>=Parameters!Address.Value<\/Value>\n        <Left>10.5pt<\/Left>\n        <Top>30.10pt<\/Top>\n        <Style>\n          <TextAlign>Center<\/TextAlign>\n          <BorderStyle>\n            <Default>None<\/Default>\n            <Left>None<\/Left>\n            <Right>None<\/Right>\n            <Top>None<\/Top>\n            <Bottom>None<\/Bottom>\n          <\/BorderStyle>\n          <BorderColor />\n          <BorderWidth />\n        <\/Style>\n      <\/Textbox>\n      <Textbox Name=\"Textbox8\">\n        <Height>16.55pt<\/Height>\n        <Width>564.82pt<\/Width>\n        <Value>=Parameters!CompanyName.Value<\/Value>\n        <Left>10.5pt<\/Left>\n        <Top>12.00pt<\/Top>\n        <Style>\n          <BorderStyle />\n          <BorderColor />\n          <BorderWidth />\n          <FontWeight>Bold<\/FontWeight>\n          <FontSize>12pt<\/FontSize>\n          <TextAlign>Center<\/TextAlign>\n        <\/Style>\n      <\/Textbox>\n      <Textbox Name=\"Textbox11\">\n        <Height>13.44pt<\/Height>\n        <Width>564.07pt<\/Width>\n        <Value>\n        <\/Value>\n        <Left>10.5pt<\/Left>\n        <Top>137.8pt<\/Top>\n        <Style>\n          <BorderStyle />\n          <BorderColor />\n          <BorderWidth />\n          <FontWeight>Bold<\/FontWeight>\n          <VerticalAlign>Middle<\/VerticalAlign>\n        <\/Style>\n      <\/Textbox>\n      <Line Name=\"Line3\">\n        <Height>2.23pt<\/Height>\n        <Width>564.07pt<\/Width>\n        <Style>\n          <BorderStyle>\n            <Default>Dotted<\/Default>\n          <\/BorderStyle>\n          <BorderColor />\n          <BorderWidth>\n            <Default>1pt<\/Default>\n          <\/BorderWidth>\n        <\/Style>\n        <Left>10.5pt<\/Left>\n        <Top>136.4pt<\/Top>\n      <\/Line>\n      <Line Name=\"Line4\">\n        <Height>-0.01pt<\/Height>\n        <Width>564.07pt<\/Width>\n        <Style>\n          <BorderStyle>\n            <Default>Dotted<\/Default>\n          <\/BorderStyle>\n          <BorderColor />\n          <BorderWidth />\n        <\/Style>\n        <Left>10.5pt<\/Left>\n        <Top>152.2pt<\/Top>\n      <\/Line>\n      <Textbox Name=\"Textbox42\">\n        <Height>13.50pt<\/Height>\n        <Width>27.27pt<\/Width>\n        <Value>TRN<\/Value>\n        <Left>444.3pt<\/Left>\n        <Top>105.2pt<\/Top>\n        <Style>\n          <BorderStyle />\n          <BorderColor />\n          <BorderWidth />\n          <VerticalAlign>Middle<\/VerticalAlign>\n        <\/Style>\n      <\/Textbox>\n      <Textbox Name=\"Textbox43\">\n        <Height>13.50pt<\/Height>\n        <Width>6.27pt<\/Width>\n        <Value>:<\/Value>\n        <Left>472.1pt<\/Left>\n        <Top>105.2pt<\/Top>\n        <Style>\n          <BorderStyle />\n          <BorderColor />\n          <BorderWidth />\n          <VerticalAlign>Middle<\/VerticalAlign>\n          <TextAlign>Center<\/TextAlign>\n        <\/Style>\n      <\/Textbox>\n      <Textbox Name=\"Textbox45\" xmlns=\"http://schemas.microsoft.com/sqlserver/reporting/2005/01/reportdefinition\">\n        <Height>13.50pt<\/Height>\n        <Width>95.42pt<\/Width>\n        <Value>=Parameters!ACCTRN.Value<\/Value>\n        <Left>479.3pt<\/Left>\n        <Top>105.2pt<\/Top>\n        <Style>\n          <BorderStyle />\n          <BorderColor />\n          <BorderWidth />\n          <FontFamily>Arial<\/FontFamily>\n          <TextAlign>Right<\/TextAlign>\n          <VerticalAlign>Middle<\/VerticalAlign>\n        <\/Style>\n      <\/Textbox>\n      <Textbox Name=\"Textbox44\">\n        <Height>13.50pt<\/Height>\n        <Width>27.27pt<\/Width>\n        <Value>TRN<\/Value>\n        <Left>229.0pt<\/Left>\n        <Top>69.4pt<\/Top>\n        <Style>\n          <BorderStyle />\n          <BorderColor />\n          <BorderWidth />\n          <VerticalAlign>Middle<\/VerticalAlign>\n          <TextAlign>Center<\/TextAlign>\n        <\/Style>\n      <\/Textbox>\n      <Textbox Name=\"Textbox46\">\n        <Height>13.50pt<\/Height>\n        <Width>6.27pt<\/Width>\n        <Value>:<\/Value>\n        <Left>257.6pt<\/Left>\n        <Top>69.4pt<\/Top>\n        <Style>\n          <BorderStyle />\n          <BorderColor />\n          <BorderWidth />\n          <VerticalAlign>Middle<\/VerticalAlign>\n          <TextAlign>Center<\/TextAlign>\n        <\/Style>\n      <\/Textbox>\n      <Textbox Name=\"Textbox61\" xmlns=\"http://schemas.microsoft.com/sqlserver/reporting/2005/01/reportdefinition\">\n        <Height>13.50pt<\/Height>\n        <Width>33.27pt<\/Width>\n        <Value>DATE<\/Value>\n        <Left>379.4pt<\/Left>\n        <Top>88.8pt<\/Top>\n        <Style>\n          <BorderStyle />\n          <BorderColor />\n          <BorderWidth />\n          <VerticalAlign>Middle<\/VerticalAlign>\n        <\/Style>\n      <\/Textbox>\n      <Textbox Name=\"Textbox62\" xmlns=\"http://schemas.microsoft.com/sqlserver/reporting/2005/01/reportdefinition\">\n        <Height>13.50pt<\/Height>\n        <Width>6.27pt<\/Width>\n        <Value>:<\/Value>\n        <Left>413.6pt<\/Left>\n        <Top>88.8pt<\/Top>\n        <Style>\n          <BorderStyle />\n          <BorderColor />\n          <BorderWidth />\n          <VerticalAlign>Middle<\/VerticalAlign>\n          <TextAlign>Center<\/TextAlign>\n        <\/Style>\n      <\/Textbox>\n      <Textbox Name=\"Textbox63\" >\n        <Height>12.00pt<\/Height>\n        <Width>136.02pt<\/Width>\n        <Value>=Parameters!PosName.Value<\/Value>\n        <Left>10.5pt<\/Left>\n        <Top>104.1pt<\/Top>\n        <Style>\n          <BorderStyle />\n          <BorderColor />\n          <BorderWidth />\n        <\/Style>\n      <\/Textbox>\n    <\/ReportItems>\n    <PrintOnFirstPage>true<\/PrintOnFirstPage>\n    <PrintOnLastPage>true<\/PrintOnLastPage>\n  <\/PageHeader>\n  <PageFooter>\n    <Height>146.0pt<\/Height>\n    <ReportItems>\n      <Textbox Name=\"Textbox2\" xmlns=\"http://schemas.microsoft.com/sqlserver/reporting/2005/01/reportdefinition\">\n        <Height>12.00pt<\/Height>\n        <Width>174.27pt<\/Width>\n        <Value>=\"Page: \" &amp; Globals!PageNumber &amp; \" of \"  &amp; Globals!TotalPages<\/Value>\n        <Left>214.3pt<\/Left>\n        <Top>108.9pt<\/Top>\n        <Style>\n          <TextAlign>Center<\/TextAlign>\n          <BorderStyle />\n          <BorderColor />\n          <BorderWidth />\n        <\/Style>\n      <\/Textbox>\n      <Rectangle Name=\"Rectangle2\">\n        <Height>99.36pt<\/Height>\n        <Width>564.82pt<\/Width>\n        <Left>9.40pt<\/Left>\n        <Top>1.30pt<\/Top>\n        <Visibility>\n          <Hidden>=Convert.ToBoolean(Iif(Globals!PageNumber=Globals!TotalPages,0,1))<\/Hidden>\n        <\/Visibility>\n        <Style>\n          <BorderStyle>\n            <Default>None<\/Default>\n            <Left>Solid<\/Left>\n            <Right>Solid<\/Right>\n            <Top>Solid<\/Top>\n            <Bottom>Solid<\/Bottom>\n          <\/BorderStyle>\n          <BorderColor>\n            <Default>Lightgrey<\/Default>\n            <Left>Lightgrey<\/Left>\n            <Right>Lightgrey<\/Right>\n            <Top>Lightgrey<\/Top>\n            <Bottom>Lightgrey<\/Bottom>\n          <\/BorderColor>\n          <BorderWidth />\n        <\/Style>\n        <ReportItems>\n          <Textbox Name=\"Textbox3\">\n            <Height>17.23pt<\/Height>\n            <Width>283.05pt<\/Width>\n            <Value>\n            <\/Value>\n            <Left>2.70pt<\/Left>\n            <Top>1.10pt<\/Top>\n            <Style>\n              <BorderStyle />\n              <BorderColor />\n              <BorderWidth />\n            <\/Style>\n          <\/Textbox>\n          <Textbox Name=\"Textbox22\">\n            <Height>13.50pt<\/Height>\n            <Width>93.48pt<\/Width>\n            <Value>=Convert.ToDecimal(Parameters!Gross.Value)-Convert.ToDecimal(Parameters!TaxAmount.Value)<\/Value>\n            <Left>470.60pt<\/Left>\n            <Top>1.50pt<\/Top>\n            <Style>\n              <BorderStyle />\n              <BorderColor />\n              <BorderWidth />\n              <TextAlign>Right<\/TextAlign>\n              <FontSize>9pt<\/FontSize>\n              <PaddingLeft>2pt<\/PaddingLeft>\n              <PaddingRight>2pt<\/PaddingRight>\n              <Format>0.00<\/Format>\n            <\/Style>\n          <\/Textbox>\n          <Textbox Name=\"Textbox37\">\n            <Height>13.50pt<\/Height>\n            <Width>93.48pt<\/Width>\n            <Value>=Convert.ToDecimal(Parameters!Discount.Value)<\/Value>\n            <Left>470.60pt<\/Left>\n            <Top>17.50pt<\/Top>\n            <Style>\n              <BorderStyle />\n              <BorderColor />\n              <BorderWidth />\n              <TextAlign>Right<\/TextAlign>\n              <FontSize>9pt<\/FontSize>\n              <PaddingLeft>2pt<\/PaddingLeft>\n              <PaddingRight>2pt<\/PaddingRight>\n              <Format>0.00<\/Format>\n            <\/Style>\n          <\/Textbox>\n          <Textbox Name=\"Textbox38\">\n            <Height>17.21pt<\/Height>\n            <Width>367.72pt<\/Width>\n            <Value>=Parameters!Words.Value<\/Value>\n            <Left>2.5pt<\/Left>\n            <Top>56.2pt<\/Top>\n            <Style>\n              <BorderStyle />\n              <BorderColor />\n              <BorderWidth />\n              <TextAlign>Left<\/TextAlign>\n              <VerticalAlign>Middle<\/VerticalAlign>\n            <\/Style>\n          <\/Textbox>\n          <Textbox Name=\"Textbox39\">\n            <Height>17.97pt<\/Height>\n            <Width>93.36pt<\/Width>\n            <Value>=Convert.ToDecimal(Parameters!Net.Value)<\/Value>\n            <Left>470.8pt<\/Left>\n            <Top>56.2pt<\/Top>\n            <Style>\n              <BorderStyle />\n              <BorderColor />\n              <BorderWidth />\n              <FontWeight>Bold<\/FontWeight>\n              <FontSize>12pt<\/FontSize>\n              <TextAlign>Right<\/TextAlign>\n              <VerticalAlign>Middle<\/VerticalAlign>\n              <PaddingLeft>2pt<\/PaddingLeft>\n              <PaddingRight>2pt<\/PaddingRight>\n              <Format>0.00<\/Format>\n            <\/Style>\n          <\/Textbox>\n          <Line Name=\"Line2\">\n            <Height>-0.71pt<\/Height>\n            <Width>564.81pt<\/Width>\n            <Style>\n              <BorderStyle>\n                <Default>Dashed<\/Default>\n              <\/BorderStyle>\n              <BorderColor />\n              <BorderWidth />\n            <\/Style>\n            <Left>0.00pt<\/Left>\n            <Top>53.80pt<\/Top>\n          <\/Line>\n          <Textbox Name=\"Textbox5\" xmlns=\"http://schemas.microsoft.com/sqlserver/reporting/2005/01/reportdefinition\">\n            <Height>12.00pt<\/Height>\n            <Width>162.27pt<\/Width>\n            <Value>Receivers's Sign.............................<\/Value>\n            <Left>1.6pt<\/Left>\n            <Top>86.5pt<\/Top>\n            <Style>\n              <BorderStyle />\n              <BorderColor />\n              <BorderWidth />\n            <\/Style>\n          <\/Textbox>\n          <Textbox Name=\"Textbox13\" xmlns=\"http://schemas.microsoft.com/sqlserver/reporting/2005/01/reportdefinition\">\n            <Height>12.00pt<\/Height>\n            <Width>141.27pt<\/Width>\n            <Value>Signature.......................................<\/Value>\n            <Left>423.5pt<\/Left>\n            <Top>86.5pt<\/Top>\n            <Style>\n              <BorderStyle />\n              <BorderColor />\n              <BorderWidth />\n            <\/Style>\n          <\/Textbox>\n          <Line Name=\"Line6\">\n            <Height>-0.05pt<\/Height>\n            <Width>564.34pt<\/Width>\n            <Style>\n              <BorderStyle>\n                <Default>Solid<\/Default>\n              <\/BorderStyle>\n              <BorderColor />\n              <BorderWidth />\n            <\/Style>\n            <Left>0.00pt<\/Left>\n            <Top>76.20pt<\/Top>\n          <\/Line>\n          <Textbox Name=\"Textbox4\">\n            <Height>13.50pt<\/Height>\n            <Width>49.02pt<\/Width>\n            <Value>Gross<\/Value>\n            <Left>412.50pt<\/Left>\n            <Top>1.50pt<\/Top>\n            <Style>\n              <BorderStyle />\n              <BorderColor />\n              <BorderWidth />\n              <FontSize>10pt<\/FontSize>\n            <\/Style>\n          <\/Textbox>\n          <Textbox Name=\"Textbox18\">\n            <Height>13.50pt<\/Height>\n            <Width>49.02pt<\/Width>\n            <Value>Discount<\/Value>\n            <Left>412.50pt<\/Left>\n            <Top>17.50pt<\/Top>\n            <Style>\n              <BorderStyle />\n              <BorderColor />\n              <BorderWidth />\n              <FontSize>10pt<\/FontSize>\n            <\/Style>\n          <\/Textbox>\n          <Textbox Name=\"Textbox20\">\n            <Height>13.50pt<\/Height>\n            <Width>6.27pt<\/Width>\n            <Value>:<\/Value>\n            <Left>462.8pt<\/Left>\n            <Top>1.5pt<\/Top>\n            <Style>\n              <BorderStyle />\n              <BorderColor />\n              <BorderWidth />\n              <VerticalAlign>Middle<\/VerticalAlign>\n              <TextAlign>Center<\/TextAlign>\n            <\/Style>\n          <\/Textbox>\n          <Textbox Name=\"Textbox41\">\n            <Height>13.50pt<\/Height>\n            <Width>6.27pt<\/Width>\n            <Value>:<\/Value>\n            <Left>462.8pt<\/Left>\n            <Top>17.5pt<\/Top>\n            <Style>\n              <BorderStyle />\n              <BorderColor />\n              <BorderWidth />\n              <VerticalAlign>Middle<\/VerticalAlign>\n              <TextAlign>Center<\/TextAlign>\n            <\/Style>\n          <\/Textbox>\n          <Textbox Name=\"Textbox57\" xmlns=\"http://schemas.microsoft.com/sqlserver/reporting/2005/01/reportdefinition\">\n            <Height>13.50pt<\/Height>\n            <Width>93.48pt<\/Width>\n            <Value>=Convert.ToDecimal(Parameters!TaxAmount.Value)<\/Value>\n            <Left>470.60pt<\/Left>\n            <Top>33.40pt<\/Top>\n            <Style>\n              <BorderStyle />\n              <BorderColor />\n              <BorderWidth />\n              <TextAlign>Right<\/TextAlign>\n              <FontFamily>Arial<\/FontFamily>\n              <VerticalAlign>Middle<\/VerticalAlign>\n              <Format>0.00<\/Format>\n              <FontSize>9pt<\/FontSize>\n              <PaddingRight>2pt<\/PaddingRight>\n              <PaddingLeft>2pt<\/PaddingLeft>\n            <\/Style>\n          <\/Textbox>\n          <Textbox Name=\"Textbox56\" xmlns=\"http://schemas.microsoft.com/sqlserver/reporting/2005/01/reportdefinition\">\n            <Height>13.50pt<\/Height>\n            <Width>49.02pt<\/Width>\n            <Value>VAT<\/Value>\n            <Left>412.50pt<\/Left>\n            <Top>33.40pt<\/Top>\n            <Style>\n              <BorderStyle />\n              <BorderColor />\n              <BorderWidth />\n              <FontSize>10pt<\/FontSize>\n              <VerticalAlign>Middle<\/VerticalAlign>\n            <\/Style>\n          <\/Textbox>\n          <Textbox Name=\"Textbox58\" xmlns=\"http://schemas.microsoft.com/sqlserver/reporting/2005/01/reportdefinition\">\n            <Height>13.50pt<\/Height>\n            <Width>6.27pt<\/Width>\n            <Value>:<\/Value>\n            <Left>462.80pt<\/Left>\n            <Top>33.40pt<\/Top>\n            <Style>\n              <BorderStyle />\n              <BorderColor />\n              <BorderWidth />\n              <VerticalAlign>Middle<\/VerticalAlign>\n              <TextAlign>Center<\/TextAlign>\n              <FontSize>9pt<\/FontSize>\n            <\/Style>\n          <\/Textbox>\n          <Textbox Name=\"Textbox59\" xmlns=\"http://schemas.microsoft.com/sqlserver/reporting/2005/01/reportdefinition\">\n            <Height>17.97pt<\/Height>\n            <Width>49.02pt<\/Width>\n            <Value>TOTAL<\/Value>\n            <Left>412.7pt<\/Left>\n            <Top>56.2pt<\/Top>\n            <Style>\n              <BorderStyle />\n              <BorderColor />\n              <BorderWidth />\n              <FontSize>10pt<\/FontSize>\n              <VerticalAlign>Middle<\/VerticalAlign>\n              <FontWeight>Bold<\/FontWeight>\n            <\/Style>\n          <\/Textbox>\n          <Textbox Name=\"Textbox60\" xmlns=\"http://schemas.microsoft.com/sqlserver/reporting/2005/01/reportdefinition\">\n            <Height>17.97pt<\/Height>\n            <Width>6.27pt<\/Width>\n            <Value>:<\/Value>\n            <Left>463.0pt<\/Left>\n            <Top>56.2pt<\/Top>\n            <Style>\n              <BorderStyle />\n              <BorderColor />\n              <BorderWidth />\n              <VerticalAlign>Middle<\/VerticalAlign>\n              <TextAlign>Center<\/TextAlign>\n              <FontSize>9pt<\/FontSize>\n              <FontWeight>Bold<\/FontWeight>\n            <\/Style>\n          <\/Textbox>\n        <\/ReportItems>\n      <\/Rectangle>\n    <\/ReportItems>\n    <PrintOnLastPage>true<\/PrintOnLastPage>\n    <PrintOnFirstPage>false<\/PrintOnFirstPage>\n  <\/PageFooter>\n  <DataSources>\n    <DataSource Name=\"DummyDataSource\">\n      <ConnectionProperties>\n        <DataProvider>SQL<\/DataProvider>\n        <ConnectString>\n        <\/ConnectString>\n        <IntegratedSecurity>false<\/IntegratedSecurity>\n      <\/ConnectionProperties>\n    <\/DataSource>\n  <\/DataSources>\n  <PageHeight>11.5in<\/PageHeight>\n  <Author>\n  <\/Author>\n  <Description>\n  <\/Description>\n  <PageWidth>8.5in<\/PageWidth>\n  <DataElementName>Report<\/DataElementName>\n  <DataElementStyle>AttributeNormal<\/DataElementStyle>\n  <ReportParameters >\n    <ReportParameter Name=\"CompanyName\">\n      <DataType>String<\/DataType>\n      <Nullable>true<\/Nullable>\n      <AllowBlank>true<\/AllowBlank>\n      <MultiValue>false<\/MultiValue>\n      <Prompt>\n      <\/Prompt>\n    <\/ReportParameter>\n    <ReportParameter Name=\"Address\">\n      <DataType>String<\/DataType>\n      <Nullable>true<\/Nullable>\n      <AllowBlank>true<\/AllowBlank>\n      <MultiValue>false<\/MultiValue>\n      <Prompt>\n      <\/Prompt>\n    <\/ReportParameter>\n    <ReportParameter Name=\"TranNo\">\n      <DataType>String<\/DataType>\n      <Nullable>true<\/Nullable>\n      <AllowBlank>true<\/AllowBlank>\n      <MultiValue>false<\/MultiValue>\n      <Prompt>\n      <\/Prompt>\n    <\/ReportParameter>\n    <ReportParameter Name=\"Date\">\n      <DataType>String<\/DataType>\n      <Nullable>true<\/Nullable>\n      <AllowBlank>true<\/AllowBlank>\n      <MultiValue>false<\/MultiValue>\n      <Prompt>\n      <\/Prompt>\n    <\/ReportParameter>\n    <ReportParameter Name=\"Gross\">\n      <DataType>String<\/DataType>\n      <Nullable>true<\/Nullable>\n      <AllowBlank>true<\/AllowBlank>\n      <MultiValue>false<\/MultiValue>\n      <Prompt>\n      <\/Prompt>\n    <\/ReportParameter>\n    <ReportParameter Name=\"Discount\">\n      <DataType>String<\/DataType>\n      <Nullable>true<\/Nullable>\n      <AllowBlank>true<\/AllowBlank>\n      <MultiValue>false<\/MultiValue>\n      <Prompt>\n      <\/Prompt>\n    <\/ReportParameter>\n    <ReportParameter Name=\"Net\">\n      <DataType>String<\/DataType>\n      <Nullable>true<\/Nullable>\n      <AllowBlank>true<\/AllowBlank>\n      <MultiValue>false<\/MultiValue>\n      <Prompt>\n      <\/Prompt>\n    <\/ReportParameter>\n    <ReportParameter Name=\"Words\">\n      <DataType>String<\/DataType>\n      <Nullable>true<\/Nullable>\n      <AllowBlank>true<\/AllowBlank>\n      <MultiValue>false<\/MultiValue>\n      <Prompt>\n      <\/Prompt>\n    <\/ReportParameter>\n    <ReportParameter Name=\"TotQty\">\n      <DataType>String<\/DataType>\n      <Nullable>true<\/Nullable>\n      <AllowBlank>true<\/AllowBlank>\n      <MultiValue>false<\/MultiValue>\n      <Prompt>\n      <\/Prompt>\n    <\/ReportParameter>\n    <ReportParameter Name=\"CustomerName\">\n      <DataType>String<\/DataType>\n      <Nullable>true<\/Nullable>\n      <AllowBlank>true<\/AllowBlank>\n      <MultiValue>false<\/MultiValue>\n      <Prompt>\n      <\/Prompt>\n    <\/ReportParameter>\n    <ReportParameter Name=\"TRN\">\n      <DataType>String<\/DataType>\n      <Nullable>true<\/Nullable>\n      <AllowBlank>true<\/AllowBlank>\n      <MultiValue>false<\/MultiValue>\n      <Prompt>\n      <\/Prompt>\n    <\/ReportParameter>\n    <ReportParameter Name=\"ACCTRN\">\n      <DataType>String<\/DataType>\n      <Nullable>true<\/Nullable>\n      <AllowBlank>true<\/AllowBlank>\n      <MultiValue>false<\/MultiValue>\n      <Prompt>\n      <\/Prompt>\n    <\/ReportParameter>\n    <ReportParameter Name=\"TaxAmount\">\n      <DataType>String<\/DataType>\n      <Nullable>true<\/Nullable>\n      <AllowBlank>true<\/AllowBlank>\n      <MultiValue>false<\/MultiValue>\n      <Prompt>\n      <\/Prompt>\n    <\/ReportParameter>\n    <ReportParameter Name=\"PosName\">\n      <DataType>String<\/DataType>\n      <Nullable>true<\/Nullable>\n      <AllowBlank>true<\/AllowBlank>\n      <MultiValue>false<\/MultiValue>\n      <Prompt>\n      <\/Prompt>\n    <\/ReportParameter>\n  <\/ReportParameters>\n<\/Report>";
+  const bar = $('radd'), box = $('selbar');
+  const say = (ok, m) => status(ok, m);
+  const r2 = v => Math.round(v * 100) / 100;
+  let active = false, sel = '', drag = null, lastErr = '', fitted = false, model = null;
+
+  /* ---------- helpers ---------- */
+  const kids = (n, t) => n ? [...n.children].filter(c => c.localName === t) : [];
+  const kid = (n, t) => kids(n, t)[0] || null;
+  const txt = (n, t) => { const c = kid(n, t); return c ? c.textContent.trim() : ''; };
+  const UN = { in: 72, pt: 1, mm: 72 / 25.4, cm: 72 / 2.54, pc: 12 };
+  const toPt = s => { const m = /^\s*(-?[\d.]+)\s*(in|pt|mm|cm|pc)?\s*$/i.exec(s || ''); return m ? parseFloat(m[1]) * UN[(m[2] || 'pt').toLowerCase()] : 0; };
+  const ptS = v => r2(v) + 'pt';
+  const isRdlc = s => /<Report\b[^>]*reportdefinition/i.test((s || '').slice(0, 1500));
+  window.__isRdlc = isRdlc;
+  const NSOF = n => n.ownerDocument.documentElement.namespaceURI;
+  const mk = (n, t) => n.ownerDocument.createElementNS(NSOF(n), t);
+  const names = d => [...d.getElementsByTagName('*')].filter(n => n.hasAttribute('Name'));
+  const byName = (d, nm) => names(d).find(n => n.getAttribute('Name') === nm) || null;
+  const REGION = { PageHeader: 'Page header', Body: 'Body', PageFooter: 'Page footer' };
+
+  /* ---------- sample data ---------- */
+  const W1 = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+  const W2 = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+  function words(n) {
+    n = Math.floor(n); if (n === 0) return 'Zero';
+    const h = x => { let s = ''; if (x >= 100) { s += W1[Math.floor(x / 100)] + ' Hundred '; x %= 100; } if (x >= 20) { s += W2[Math.floor(x / 10)] + ' ' + W1[x % 10] + ' '; } else if (x) s += W1[x] + ' '; return s; };
+    let s = '', u = [[1e7, 'Crore'], [1e5, 'Lakh'], [1e3, 'Thousand']];
+    u.forEach(([v, nm]) => { if (n >= v) { s += h(Math.floor(n / v)) + nm + ' '; n %= v; } });
+    return (s + h(n)).trim();
+  }
+  function defaultSample(d) {
+    const pn = [...d.getElementsByTagName('ReportParameter')].map(p => p.getAttribute('Name'));
+    const fn = [...d.getElementsByTagName('Field')].map(p => p.getAttribute('Name'));
+    const items = [['Basmati Rice 5kg', 'PCS', 42], ['Sunflower Oil 1.8L', 'PCS', 18.5], ['Tea Powder 500g', 'PCS', 12.75], ['Sugar 1kg', 'KG', 4.25], ['Milk 1L', 'PCS', 6.5], ['Eggs Tray 30', 'TRAY', 15], ['Chicken Fresh 1kg', 'KG', 19.9], ['Mineral Water 12x500ml', 'PACK', 8]];
+    const rows = items.map((it, i) => {
+      const qty = (i % 3) + 1, up = it[2], tot = r2(qty * up), tax = r2(tot * .05), r = {};
+      const set = (k, v) => { const f = fn.find(x => x.toLowerCase() === k.toLowerCase()); if (f) r[f] = v; };
+      set('SlNo', String(i + 1)); set('itembarcode', '6290' + String(100000 + i * 137)); set('description', it[0]); set('Unit', it[1]);
+      set('qty', String(qty)); set('unitprice', up.toFixed(2)); set('total', tot.toFixed(2)); set('TaxPer', '5'); set('Tax', tax.toFixed(2)); set('NetTotal', (tot + tax).toFixed(2)); set('CF', '1'); set('CP', up.toFixed(2));
+      fn.forEach(f => { if (!(f in r)) r[f] = f + ' ' + (i + 1); });
+      return r;
+    });
+    const sumN = k => rows.reduce((a, r) => a + (parseFloat(r[k]) || 0), 0);
+    const gross = r2(sumN('NetTotal')), tax = r2(sumN('Tax'));
+    const P = {};
+    const dict = { companyname: 'ZEVORA TRADING L.L.C', address: 'P.O. Box 12345, Naif Road, Deira, Dubai, U.A.E\nTel: 04 123 4567  Email: sales@zevora.example', tranno: 'INV-000123', date: '30/11/2026', gross: gross.toFixed(2), discount: '0.00', net: gross.toFixed(2), words: 'UAE Dirhams ' + words(gross) + ' Only', totqty: String(rows.reduce((a, r) => a + (parseFloat(r.qty) || 0), 0)), customername: 'ABC SUPERMARKET', trn: '100123456700003', acctrn: '100765432100003', taxamount: tax.toFixed(2), posname: 'POS-01' };
+    pn.forEach(p => { P[p] = dict[p.toLowerCase()] != null ? dict[p.toLowerCase()] : p; });
+    return { Parameters: P, Rows: rows };
+  }
+  function sampleNow(d) {
+    let v = null; try { v = JSON.parse(jt.value); } catch (e) { /* ignore */ }
+    if (v && typeof v === 'object' && v.Parameters && Array.isArray(v.Rows)) return v;
+    return defaultSample(d);
+  }
+
+  /* ---------- tiny VB expression evaluator (no eval) ---------- */
+  const TOK = /\s*(?:("(?:[^"]|"")*")|(\d+\.?\d*)|(<=|>=|<>|[-+*\/&=<>(),\\^])|([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*(?:![A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)?))/y;
+  function tokenize(s) {
+    const t = []; TOK.lastIndex = 0; let m;
+    while (TOK.lastIndex < s.length && (m = TOK.exec(s))) {
+      if (m[1] != null) t.push({ k: 's', v: m[1].slice(1, -1).replace(/""/g, '"') });
+      else if (m[2] != null) t.push({ k: 'n', v: parseFloat(m[2]) });
+      else if (m[3] != null) t.push({ k: 'o', v: m[3] });
+      else t.push({ k: 'i', v: m[4] });
+      if (!/\S/.test(s.slice(TOK.lastIndex))) break;
+    }
+    return t;
+  }
+  const numOf = v => { if (typeof v === 'number') return v; const n = parseFloat(String(v == null ? '' : v).replace(/,/g, '')); return isFinite(n) ? n : 0; };
+  const strOf = v => v == null ? '' : (typeof v === 'number' ? String(r2(v * 1e6) / 1e6) : String(v));
+  function evalTokens(t, ctx) {
+    let i = 0;
+    const peek = () => t[i], isO = v => t[i] && t[i].k === 'o' && t[i].v === v, isW = v => t[i] && t[i].k === 'i' && t[i].v.toLowerCase() === v;
+    function orE() { let a = andE(); while (isW('or') || isW('orelse')) { i++; const b = andE(); a = a || b; } return a; }
+    function andE() { let a = notE(); while (isW('and') || isW('andalso')) { i++; const b = notE(); a = a && b; } return a; }
+    function notE() { if (isW('not')) { i++; return !notE(); } return cmp(); }
+    function cmp() {
+      let a = cat();
+      while (t[i] && t[i].k === 'o' && ['=', '<>', '<', '>', '<=', '>='].includes(t[i].v)) {
+        const o = t[i++].v, b = cat(), bothN = (typeof a === 'number' || a !== '' && isFinite(a)) && (typeof b === 'number' || b !== '' && isFinite(b));
+        const x = bothN ? numOf(a) : strOf(a), y = bothN ? numOf(b) : strOf(b);
+        a = o === '=' ? x === y : o === '<>' ? x !== y : o === '<' ? x < y : o === '>' ? x > y : o === '<=' ? x <= y : x >= y;
+      }
+      return a;
+    }
+    function cat() { let a = add(); while (isO('&')) { i++; a = strOf(a) + strOf(add()); } return a; }
+    function add() { let a = mul(); while (isO('+') || isO('-')) { const o = t[i++].v, b = mul(); a = o === '+' ? (typeof a === 'string' && typeof b === 'string' ? a + b : numOf(a) + numOf(b)) : numOf(a) - numOf(b); } return a; }
+    function mul() { let a = un(); while (isO('*') || isO('/') || isO('\\')) { const o = t[i++].v, b = un(); a = o === '*' ? numOf(a) * numOf(b) : numOf(b) ? (o === '/' ? numOf(a) / numOf(b) : Math.floor(numOf(a) / numOf(b))) : 0; } return a; }
+    function un() { if (isO('-')) { i++; return -numOf(un()); } if (isO('+')) { i++; return numOf(un()); } return pri(); }
+    function skipArgs() { let dp = 1; const s = i; while (i < t.length && dp > 0) { if (isO('(')) dp++; else if (isO(')')) { dp--; if (!dp) break; } i++; } return t.slice(s, i); }
+    function pri() {
+      const k = t[i++]; if (!k) return '';
+      if (k.k === 's' || k.k === 'n') return k.v;
+      if (k.k === 'o' && k.v === '(') { const v = orE(); if (isO(')')) i++; return v; }
+      if (k.k !== 'i') return '';
+      const name = k.v, low = name.toLowerCase();
+      let m = /^(parameters|fields|globals)!(\w+)/i.exec(name);
+      if (m) { const g = m[1].toLowerCase(), key = m[2]; if (g === 'parameters') return ctx.P[key] != null ? ctx.P[key] : ''; if (g === 'fields') return ctx.row && ctx.row[key] != null ? ctx.row[key] : ''; return key.toLowerCase() === 'pagenumber' ? ctx.page : key.toLowerCase() === 'totalpages' ? ctx.pages : key.toLowerCase() === 'reportname' ? 'Report' : ''; }
+      if (low === 'true') return true; if (low === 'false') return false; if (low === 'nothing') return '';
+      if (isO('(')) {
+        i++;
+        if (/^(sum|count|avg|max|min|first|last|countdistinct)$/.test(low)) {
+          const sub = skipArgs(); if (isO(')')) i++;
+          let dp0 = 0, end = sub.length;
+          for (let q = 0; q < sub.length; q++) { const x = sub[q]; if (x.k === 'o' && x.v === '(') dp0++; else if (x.k === 'o' && x.v === ')') dp0--; else if (dp0 === 0 && x.k === 'o' && x.v === ',') { end = q; break; } }
+          const arg = sub.slice(0, end);
+          const vals = (ctx.rows || []).map(r => evalTokens(arg, Object.assign({}, ctx, { row: r })));
+          const nums = vals.map(numOf);
+          return low === 'sum' ? nums.reduce((a, b) => a + b, 0) : low === 'count' || low === 'countdistinct' ? vals.length : low === 'avg' ? (nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : 0) : low === 'max' ? Math.max(...nums, -Infinity) : low === 'min' ? Math.min(...nums, Infinity) : low === 'first' ? vals[0] : vals[vals.length - 1];
+        }
+        const args = []; if (!isO(')')) { args.push(orE()); while (isO(',')) { i++; args.push(orE()); } } if (isO(')')) i++;
+        return call(low, args, ctx);
+      }
+      return name;
+    }
+    const v = orE(); return v;
+  }
+  function fmtNum(v, f) {
+    if (!f) return null;
+    let m = /^([NnFfCcPp])(\d*)$/.exec(f);
+    if (m) { const dp = m[2] === '' ? 2 : +m[2], c = m[1].toLowerCase(); let n = numOf(v); if (c === 'p') n *= 100; let s = Math.abs(n).toFixed(dp); if (c === 'n' || c === 'c') s = s.replace(/\B(?=(\d{3})+(?!\d))/g, ','); return (n < 0 ? '-' : '') + (c === 'c' ? '' : '') + s + (c === 'p' ? '%' : ''); }
+    if (/^[#0,.]+%?$/.test(f)) { const dp = (f.split('.')[1] || '').replace('%', '').length; let n = numOf(v); if (/%/.test(f)) n *= 100; let s = Math.abs(n).toFixed(dp); if (/,/.test(f)) s = s.replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1,'); const mi = (f.split('.')[0].replace(/[^0]/g, '')).length; s = s.replace(/^\d+/, a => a.padStart(mi, '0')); return (n < 0 ? '-' : '') + s + (/%/.test(f) ? '%' : ''); }
+    return null;
+  }
+  const dateOf = v => { if (v instanceof Date) return v; const m = /^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/.exec(String(v)); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : new Date(String(v)); };
+  function call(f, a, ctx) {
+    const s = i => strOf(a[i]);
+    switch (f) {
+      case 'convert.todecimal': case 'convert.todouble': case 'convert.toint32': case 'convert.toint64': case 'cdbl': case 'cdec': case 'cint': case 'clng': case 'csng': return numOf(a[0]);
+      case 'convert.tostring': case 'cstr': return s(0);
+      case 'convert.toboolean': case 'cbool': return /^(true|1)$/i.test(s(0));
+      case 'right': return s(0).slice(Math.max(0, s(0).length - numOf(a[1])));
+      case 'left': return s(0).slice(0, numOf(a[1]));
+      case 'mid': return s(0).substr(Math.max(0, numOf(a[1]) - 1), a[2] != null ? numOf(a[2]) : 1e6);
+      case 'len': return s(0).length;
+      case 'ucase': return s(0).toUpperCase(); case 'lcase': return s(0).toLowerCase();
+      case 'trim': return s(0).trim(); case 'ltrim': return s(0).replace(/^\s+/, ''); case 'rtrim': return s(0).replace(/\s+$/, '');
+      case 'iif': return a[0] ? a[1] : a[2];
+      case 'isnothing': return a[0] == null || a[0] === '';
+      case 'round': return Math.round(numOf(a[0]) * Math.pow(10, numOf(a[1]))) / Math.pow(10, numOf(a[1]));
+      case 'abs': return Math.abs(numOf(a[0]));
+      case 'replace': return s(0).split(s(1)).join(s(2));
+      case 'instr': return s(0).indexOf(s(1)) + 1;
+      case 'space': return ' '.repeat(numOf(a[0]));
+      case 'string': return s(1).charAt(0).repeat(numOf(a[0]));
+      case 'format': case 'formatnumber': case 'formatcurrency': { const n = fmtNum(a[0], s(1)); if (n != null) return n; const d = dateOf(a[0]); return fmtDate(d, s(1)); }
+      case 'now': case 'today': case 'system.datetime.now': return new Date(2026, 10, 30, 12, 0);
+      case 'year': return dateOf(a[0]).getFullYear(); case 'month': return dateOf(a[0]).getMonth() + 1; case 'day': return dateOf(a[0]).getDate();
+      default: return '';
+    }
+  }
+  function fmtDate(d, f) { if (isNaN(d)) return ''; const p = x => String(x).padStart(2, '0'); return (f || 'dd/MM/yyyy').replace(/yyyy/g, d.getFullYear()).replace(/MM/g, p(d.getMonth() + 1)).replace(/dd/g, p(d.getDate())).replace(/HH/g, p(d.getHours())).replace(/mm/g, p(d.getMinutes())); }
+  function evalValue(src, ctx) {
+    const s = (src || '').trim();
+    if (s[0] !== '=') return s;
+    try { return evalTokens(tokenize(s.slice(1)), ctx); } catch (e) { return '#Error'; }
+  }
+
+  /* ---------- reading the report into a render model ---------- */
+  function style(n) {
+    const o = { BorderStyle: {}, BorderColor: {}, BorderWidth: {} }, s = kid(n, 'Style'); if (!s) return o;
+    for (const c of s.children) { const t = c.localName; if (t === 'BorderStyle' || t === 'BorderColor' || t === 'BorderWidth') { for (const g of c.children) o[t][g.localName] = g.textContent.trim(); } else o[t] = c.textContent.trim(); }
+    return o;
+  }
+  function parseReport(doc) {
+    const root = doc.documentElement;
+    if (root.localName !== 'Report') throw new Error('This is not an RDLC / RDL report.');
+    if (/Tablix/.test(doc.documentElement.innerHTML || '') || /2008|2010/.test(root.namespaceURI || '')) throw new Error('This report uses the newer RDL 2008+ layout (Tablix). Only RDL 2005 reports with a Table are editable here.');
+    const m = {
+      doc, root, pw: toPt(txt(root, 'PageWidth')) || 612, ph: toPt(txt(root, 'PageHeight')) || 792,
+      ml: toPt(txt(root, 'LeftMargin')), mr: toPt(txt(root, 'RightMargin')), mt: toPt(txt(root, 'TopMargin')), mb: toPt(txt(root, 'BottomMargin')),
+      header: kid(root, 'PageHeader'), footer: kid(root, 'PageFooter'), body: kid(root, 'Body')
+    };
+    m.hh = m.header ? toPt(txt(m.header, 'Height')) : 0; m.fh = m.footer ? toPt(txt(m.footer, 'Height')) : 0;
+    m.bh = m.body ? toPt(txt(m.body, 'Height')) : 0;
+    m.images = {}; kids(kid(root, 'EmbeddedImages'), 'EmbeddedImage').forEach(e => { m.images[e.getAttribute('Name')] = 'data:' + txt(e, 'MIMEType') + ';base64,' + txt(e, 'ImageData'); });
+    return m;
+  }
+  const flag = (n, t) => { const v = txt(n, t); return v === '' ? true : /^true$/i.test(v); };
+
+  /* ---------- drawing ---------- */
+  const SIDES = ['Top', 'Bottom', 'Left', 'Right'];
+  const BSTY = { solid: 'solid', dashed: 'dashed', dotted: 'dotted', double: 'double' };
+  function applyBox(d, st, o) {
+    const s = d.style;
+    SIDES.forEach(sd => {
+      const bs = (st.BorderStyle[sd] || st.BorderStyle.Default || 'None').toLowerCase();
+      if (BSTY[bs]) {
+        const bw = toPt(st.BorderWidth[sd] || st.BorderWidth.Default || '1pt') || 1;
+        s['border' + sd + 'Style'] = BSTY[bs]; s['border' + sd + 'Width'] = 'max(1px,calc(' + r2(bw) + ' * var(--k)))';
+        s['border' + sd + 'Color'] = st.BorderColor[sd] || st.BorderColor.Default || 'black';
+      }
+    });
+    if (st.BackgroundColor && st.BackgroundColor.toLowerCase() !== 'transparent') s.background = st.BackgroundColor;
+  }
+  function place(d, x, y, w, h) { d.style.setProperty('--x', r2(x)); d.style.setProperty('--y', r2(y)); d.style.setProperty('--w', r2(w)); d.style.setProperty('--h', r2(h)); }
+  function textOf(n, st, ctx) {
+    const raw = txt(n, 'Value'); let v = evalValue(raw, ctx);
+    const f = st.Format;
+    if (f) { const c = (typeof v === 'number' || (v !== '' && isFinite(String(v).replace(/,/g, '')))) ? fmtNum(v, f) : null; if (c != null) return c; if (/[dMy]/.test(f) && v !== '') return fmtDate(dateOf(v), f); }
+    return typeof v === 'number' ? strOf(r2(v * 1e4) / 1e4) : strOf(v);
+  }
+  function textbox(n, ctx, opts) {
+    opts = opts || {};
+    const st = style(n), d = el('div', 'rdi rdt' + (opts.cell ? ' rdcell' : ''));
+    d.dataset.name = n.getAttribute('Name'); d.dataset.kind = opts.cell ? 'cell' : 'Textbox';
+    const fs = toPt(st.FontSize) || 10;
+    d.style.setProperty('--fs', fs);
+    d.style.fontFamily = (st.FontFamily ? '"' + st.FontFamily + '",' : '') + 'Arial,"Liberation Sans","Noto Sans Malayalam",sans-serif';
+    if (/bold|^[6-9]00$/i.test(st.FontWeight || '')) d.style.fontWeight = '700';
+    if (/italic/i.test(st.FontStyle || '')) d.style.fontStyle = 'italic';
+    if (/underline/i.test(st.TextDecoration || '')) d.style.textDecoration = 'underline';
+    if (/line-?through/i.test(st.TextDecoration || '')) d.style.textDecoration = 'line-through';
+    if (st.Color) d.style.color = st.Color;
+    d.style.setProperty('--pl', toPt(st.PaddingLeft)); d.style.setProperty('--pr', toPt(st.PaddingRight)); d.style.setProperty('--pt', toPt(st.PaddingTop)); d.style.setProperty('--pb', toPt(st.PaddingBottom));
+    const va = (st.VerticalAlign || 'Top').toLowerCase(); d.style.alignItems = va === 'middle' ? 'center' : va === 'bottom' ? 'flex-end' : 'flex-start';
+    applyBox(d, st);
+    const t = el('span', 'rdtx'), val = textOf(n, st, ctx);
+    t.textContent = val;
+    const al = (st.TextAlign || 'General').toLowerCase();
+    t.style.textAlign = al === 'general' ? ((val !== '' && isFinite(String(val).replace(/,/g, '')) && /\d/.test(val)) ? 'right' : 'left') : al;
+    d.appendChild(t);
+    if (opts.hidden) d.classList.add('rdhid');
+    return d;
+  }
+  function lineEl(n) {
+    const st = style(n), d = el('div', 'rdi rdline'), w = toPt(txt(n, 'Width')), h = toPt(txt(n, 'Height')), x = toPt(txt(n, 'Left')), y = toPt(txt(n, 'Top'));
+    d.dataset.name = n.getAttribute('Name'); d.dataset.kind = 'Line';
+    const horiz = Math.abs(w) >= Math.abs(h);
+    place(d, horiz ? Math.min(x, x + w) : x + Math.min(0, w), horiz ? y + Math.min(0, h) : Math.min(y, y + h), horiz ? Math.abs(w) : 0, horiz ? 0 : Math.abs(h));
+    const bs = (st.BorderStyle.Default || 'Solid').toLowerCase(), bw = toPt(st.BorderWidth.Default || '1pt') || 1;
+    const i = el('i'); i.style[horiz ? 'borderTop' : 'borderLeft'] = 'max(1px,calc(' + r2(bw) + ' * var(--k))) ' + (BSTY[bs] || 'solid') + ' ' + (st.BorderColor.Default || 'black');
+    d.classList.add(horiz ? 'rdh' : 'rdv'); d.appendChild(i);
+    return d;
+  }
+  function imageEl(n) {
+    const d = el('div', 'rdi rdimg'); d.dataset.name = n.getAttribute('Name'); d.dataset.kind = 'Image';
+    const src = txt(n, 'Source'), v = txt(n, 'Value');
+    if (/embedded/i.test(src) && model.images[v]) { const im = el('img'); im.src = model.images[v]; im.draggable = false; d.appendChild(im); }
+    else d.appendChild(el('span', 'rdtx', 'Image: ' + (v || src)));
+    return d;
+  }
+  function items(parent, ctx, dx, dy) {
+    const out = [];
+    const ri = kid(parent, 'ReportItems'); if (!ri) return out;
+    for (const n of ri.children) {
+      const t = n.localName, x = toPt(txt(n, 'Left')), y = toPt(txt(n, 'Top')), w = toPt(txt(n, 'Width')), h = toPt(txt(n, 'Height'));
+      let d = null;
+      if (t === 'Textbox') {
+        const hid = /^=/.test(txt(kid(n, 'Visibility'), 'Hidden')) ? evalValue(txt(kid(n, 'Visibility'), 'Hidden'), ctx) === true : /^true$/i.test(txt(kid(n, 'Visibility'), 'Hidden'));
+        d = textbox(n, ctx, { hidden: hid }); place(d, x, y, w, h);
+      } else if (t === 'Line') d = lineEl(n);
+      else if (t === 'Image') { d = imageEl(n); place(d, x, y, w, h); }
+      else if (t === 'Rectangle') {
+        const st = style(n), hidE = txt(kid(n, 'Visibility'), 'Hidden'), hid = /^=/.test(hidE) ? evalValue(hidE, ctx) === true : /^true$/i.test(hidE);
+        d = el('div', 'rdi rdrect' + (hid ? ' rdhid' : '')); d.dataset.name = n.getAttribute('Name'); d.dataset.kind = 'Rectangle'; place(d, x, y, w, h); applyBox(d, st);
+        items(n, ctx).forEach(c => d.appendChild(c));
+      } else if (t === 'Table') d = tableEl(n, ctx);
+      if (d && t !== 'Table') { const gr = el('b', 'rdgrip'); gr.dataset.grip = '1'; d.appendChild(gr); }
+      if (d) out.push(d);
+    }
+    return out;
+  }
+  const fixCtx = (ctx, row) => Object.assign({}, ctx, { row });
+  function tableEl(n, ctx) {
+    const cols = kids(kid(n, 'TableColumns'), 'TableColumn').map(c => toPt(txt(c, 'Width')));
+    const x = toPt(txt(n, 'Left')), y = toPt(txt(n, 'Top'));
+    const sec = t => { const s = kid(n, t); return s ? kids(kid(s, 'TableRows'), 'TableRow') : []; };
+    const hd = sec('Header'), dt = sec('Details'), ft = sec('Footer');
+    const rows = ctx.pageRows || [];
+    const T = el('div', 'rdi rdtable'); T.dataset.name = n.getAttribute('Name'); T.dataset.kind = 'Table';
+    const tw = cols.reduce((a, b) => a + b, 0);
+    let yy = 0;
+    const xs = []; cols.reduce((a, w, i) => { xs[i] = a; return a + w; }, 0);
+    const addRow = (tr, cc, kind, ri) => {
+      const h = toPt(txt(tr, 'Height')) || 12;
+      kids(kid(tr, 'TableCells'), 'TableCell').forEach((tc, ci) => {
+        const tb = kid(kid(tc, 'ReportItems'), 'Textbox'); if (!tb) return;
+        const d = textbox(tb, cc, { cell: true });
+        d.dataset.col = ci; d.dataset.row = kind; d.dataset.tr = ri;
+        place(d, xs[ci] || 0, yy, cols[ci] || 0, h);
+        const g = el('b', 'rdcol'); g.dataset.col = ci; g.title = 'Drag to change the column width'; d.appendChild(g);
+        const g2 = el('b', 'rdrowh'); g2.dataset.kind = kind; g2.dataset.tr = ri; g2.title = 'Drag to change the row height'; d.appendChild(g2);
+        T.appendChild(d);
+      });
+      yy += h;
+    };
+    hd.forEach((r, i) => addRow(r, fixCtx(ctx, null), 'h', i));
+    rows.forEach(row => dt.forEach((r, i) => addRow(r, fixCtx(ctx, row), 'd', i)));
+    if (!rows.length && !ctx.pageRows) dt.forEach((r, i) => addRow(r, fixCtx(ctx, null), 'd', i));
+    ft.forEach((r, i) => addRow(r, fixCtx(ctx, null), 'f', i));
+    place(T, x, y, tw, yy);
+    const tab = el('b', 'rdtab', 'Table'); tab.title = 'Click to select the whole table, drag to move it'; tab.dataset.name = T.dataset.name; tab.dataset.kind = 'Table'; T.appendChild(tab);
+    const gr = el('b', 'rdgrip'); gr.dataset.grip = '1'; T.appendChild(gr);
+    T._info = { hh: hd.reduce((a, r) => a + (toPt(txt(r, 'Height')) || 12), 0), dh: dt.reduce((a, r) => a + (toPt(txt(r, 'Height')) || 12), 0), fh: ft.reduce((a, r) => a + (toPt(txt(r, 'Height')) || 12), 0), top: y };
+    return T;
+  }
+  function tableInfo(m) {
+    const t = m.body && kid(kid(m.body, 'ReportItems'), 'Table'); if (!t) return null;
+    const sum = s => { const q = kid(t, s); return q ? kids(kid(q, 'TableRows'), 'TableRow').reduce((a, r) => a + (toPt(txt(r, 'Height')) || 12), 0) : 0; };
+    return { top: toPt(txt(t, 'Top')), hh: sum('Header'), dh: sum('Details'), fh: sum('Footer') };
+  }
+  function buildPages(m, S) {
+    const ti = tableInfo(m), bodyAvail = m.ph - m.mt - m.mb - m.hh - m.fh;
+    let per = 1e9;
+    if (ti && ti.dh > 0) per = Math.max(1, Math.floor((bodyAvail - ti.top - ti.hh - ti.fh) / ti.dh));
+    const total = ti ? Math.max(1, Math.ceil(S.Rows.length / per)) : 1;
+    const pages = [];
+    for (let p = 1; p <= total; p++) {
+      const ctx = { P: S.Parameters, rows: S.Rows, row: null, page: p, pages: total, pageRows: ti ? S.Rows.slice((p - 1) * per, p * per) : null };
+      const pg = el('div', 'rdpage'); pg.dataset.p = p;
+      pg.style.width = 'calc(' + r2(m.pw) + ' * var(--k))'; pg.style.height = 'calc(' + r2(m.ph) + ' * var(--k))';
+      const region = (tag, y0, h, node) => {
+        const r = el('div', 'rdreg rdreg-' + tag); r.dataset.region = tag;
+        r.style.left = 'calc(' + r2(m.ml) + ' * var(--k))'; r.style.top = 'calc(' + r2(y0) + ' * var(--k))'; r.style.right = 'calc(' + r2(m.mr) + ' * var(--k))'; r.style.height = 'calc(' + r2(h) + ' * var(--k))';
+        r.appendChild(el('span', 'rdrl', REGION[tag === 'h' ? 'PageHeader' : tag === 'f' ? 'PageFooter' : 'Body']));
+        if (node) items(node, ctx).forEach(c => r.appendChild(c));
+        pg.appendChild(r); return r;
+      };
+      const first = p === 1, last = p === total;
+      const show = n => !n ? false : ((first && flag(n, 'PrintOnFirstPage')) || (last && flag(n, 'PrintOnLastPage')) || (!first && !last));
+      region('h', m.mt, m.hh, show(m.header) ? m.header : null);
+      region('b', m.mt + m.hh, Math.max(0, m.ph - m.mt - m.mb - m.hh - m.fh), m.body);
+      region('f', m.ph - m.mb - m.fh, m.fh, show(m.footer) ? m.footer : null);
+      pages.push(pg);
+    }
+    return pages;
+  }
+
+  /* ---------- render ---------- */
+  function renderRdlc() {
+    active = true; warnEl.hidden = true;
+    $('radd').hidden = false; $('padd').hidden = true; $('zadd').hidden = true; $('zdw').hidden = true;
+    const doc = new DOMParser().parseFromString(ta.value, 'application/xml');
+    const pe = doc.getElementsByTagName('parsererror')[0];
+    if (pe) {
+      const e = parseErr(pe.textContent || ''); drawGutter(e.line); say(false, (e.line ? 'Line ' + e.line + ': ' : '') + e.text);
+      desk.classList.toggle('stale', hasRender); return;
+    }
+    drawGutter(0); desk.classList.remove('stale');
+    try { model = parseReport(doc); } catch (e) { say(false, e.message); desk.replaceChildren(el('div', 'empty', e.message)); return; }
+    const S = sampleNow(doc);
+    const pages = buildPages(model, S);
+    const keep = desk.scrollTop;
+    desk.replaceChildren(...pages);
+    desk.scrollTop = keep;
+    if (!fitted) { fitted = true; const z = Math.max(.4, Math.min(2.2, (desk.clientWidth - 48) / (model.pw * 96 / 72))); setZoom(z); }
+    hasRender = true; repxActive = false; lastKind = 'rdlc';
+    $('prevpane').classList.remove('isrepx'); $('repxinfo').hidden = true;
+    const nm = names(doc).length;
+    $('rinfo').textContent = 'Report ' + r2(model.pw) + ' × ' + r2(model.ph) + ' pt · ' + pages.length + ' page' + (pages.length === 1 ? '' : 's') + ' · ' + nm + ' items';
+    if (sel && !byName(doc, sel)) sel = '';
+    markSel(); if (sel) showPanel(); else hidePanel();
+    say(true, 'RDLC report · ' + pages.length + ' page(s) of sample data. Click any field to edit it; drag to move, drag the handles to resize.');
+    window.__gd && window.__gd.redraw && window.__gd.redraw();
+  }
+  function markSel() {
+    desk.querySelectorAll('.rdi.sel').forEach(n => n.classList.remove('sel'));
+    if (!sel) return;
+    desk.querySelectorAll('.rdi').forEach(n => { if (n.dataset.name === sel) n.classList.add('sel'); });
+  }
+
+  /* ---------- writing changes back into the XML ---------- */
+  function load() { const d = new DOMParser().parseFromString(ta.value, 'application/xml'); return d.getElementsByTagName('parsererror')[0] ? null : d; }
+  function write(d, newSel) {
+    const decl = /^\s*<\?xml[^>]*\?>/.exec(ta.value);
+    let s = new XMLSerializer().serializeToString(d).replace(/^<\?xml[^>]*\?>\s*/, '');
+    hist.push(ta.value); if (hist.length > 60) hist.shift();
+    ta.value = (decl ? decl[0] + '\n' : '') + s;
+    if (newSel != null) sel = newSel;
+    ta.dispatchEvent(new Event('input')); clearTimeout(timer);
+    render();
+  }
+  const edit = (fn, newSel) => { const d = load(); if (!d) return; const r = fn(d); write(d, r !== undefined ? r : newSel); };
+  function setKid(n, tag, val) {
+    let c = kid(n, tag);
+    if (val === '' || val == null) { if (c) c.remove(); return; }
+    if (!c) { c = mk(n, tag); n.appendChild(c); }
+    c.textContent = val;
+  }
+  function sset(n, key, val) { let s = kid(n, 'Style'); if (!s) { if (val === '' || val == null) return; s = mk(n, 'Style'); n.appendChild(s); } setKid(s, key, val); }
+  function bset(n, group, side, val) {
+    let s = kid(n, 'Style'); if (!s) { s = mk(n, 'Style'); n.appendChild(s); }
+    let g = kid(s, group); if (!g) { g = mk(n, group); s.appendChild(g); }
+    setKid(g, side, val);
+  }
+  function uniqueName(d, base) { const have = new Set(names(d).map(n => n.getAttribute('Name'))); let i = 1; base = base.replace(/\d+$/, ''); while (have.has(base + i)) i++; return base + i; }
+  function regionNode(d, tag) {
+    const r = d.documentElement; let n = kid(r, tag);
+    if (!n) { n = mk(r, tag); r.appendChild(n); setKid(n, 'Height', tag === 'Body' ? '100pt' : '60pt'); }
+    let ri = kid(n, 'ReportItems'); if (!ri) { ri = mk(r, 'ReportItems'); n.appendChild(ri); }
+    return ri;
+  }
+  function newItem(d, type, region, x, y) {
+    const ri = regionNode(d, region), tag = type === 'text' ? 'Textbox' : type === 'line' ? 'Line' : 'Rectangle', n = mk(ri, tag);
+    n.setAttribute('Name', uniqueName(d, tag));
+    const add = (k, v) => { const c = mk(n, k); c.textContent = v; n.appendChild(c); };
+    if (type === 'line') { add('Height', '0pt'); add('Width', '120pt'); }
+    else if (type === 'rect') { add('Height', '40pt'); add('Width', '120pt'); }
+    else { add('Height', '14pt'); add('Width', '120pt'); add('Value', 'New text'); }
+    add('Left', ptS(x)); add('Top', ptS(y));
+    if (type === 'rect') { bset(n, 'BorderStyle', 'Default', 'Solid'); bset(n, 'BorderColor', 'Default', 'Black'); }
+    if (type === 'line') { bset(n, 'BorderStyle', 'Default', 'Solid'); }
+    ri.appendChild(n); return n;
+  }
+  const parentRegion = n => { let p = n.parentNode; while (p && p.nodeType === 1) { if (['PageHeader', 'PageFooter', 'Body'].includes(p.localName)) return p.localName; p = p.parentNode; } return 'Body'; };
+  function renameDeep(d, n) { [n, ...n.getElementsByTagName('*')].forEach(c => { if (c.hasAttribute && c.hasAttribute('Name')) c.setAttribute('Name', uniqueName(d, c.getAttribute('Name'))); }); }
+
+  /* ---------- selection, drag, resize ---------- */
+  const kpx = () => { const p = desk.querySelector('.rdpage'); return p && model ? p.getBoundingClientRect().width / model.pw : 1.3333; };
+  function select(nm) { sel = nm || ''; markSel(); if (sel) showPanel(); else hidePanel(); const d = load(); if (d && sel) { const n = byName(d, sel); if (n) { /* scroll the XML to the item */ const idx = ta.value.indexOf('Name="' + sel + '"'); if (idx >= 0) { const ln = ta.value.slice(0, idx).split('\n').length; hiLine = ln; drawGutter(0); applySel(); } } } }
+  desk.addEventListener('pointerdown', ev => {
+    if (!active || ev.button !== 0) return;
+    const colG = ev.target.closest('.rdcol'), rowG = ev.target.closest('.rdrowh'), grip = ev.target.closest('.rdgrip');
+    const it = ev.target.closest('.rdi'), tab = ev.target.closest('.rdtab');
+    if (!it && !tab) { return; }
+    ev.preventDefault(); ev.stopPropagation();
+    const node = tab ? tab.parentNode : it, k = kpx(), nm = tab ? tab.dataset.name : it.dataset.name;
+    const kind = tab ? 'Table' : it.dataset.kind;
+    if (sel !== nm || kind === 'cell') { sel = nm; markSel(); showPanel(); }
+    const S = k => parseFloat(node.style.getPropertyValue(k)) || 0;
+    drag = { node, nm, kind, k, x0: ev.clientX, y0: ev.clientY, r0: node.getBoundingClientRect(), moved: false, mode: colG ? 'col' : rowG ? 'row' : grip ? 'size' : (kind === 'cell' ? 'none' : 'move'), colG, rowG, o: { x: S('--x'), y: S('--y'), w: S('--w'), h: S('--h') }, out: null };
+    drag.out = Object.assign({}, drag.o);
+    if (kind === 'cell') { const tb = node.closest('.rdtable'); drag.tbl = tb; drag.cw = null; }
+  });
+  window.addEventListener('pointermove', ev => {
+    if (!drag) return;
+    let dx = ev.clientX - drag.x0, dy = ev.clientY - drag.y0;
+    if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+    if (drag.mode === 'none') return;
+    drag.moved = true; document.body.classList.add('dragging');
+    if (window.__gd && drag.mode !== 'col' && drag.mode !== 'row') { const s = drag.mode === 'size' ? window.__gd.snapSize(drag.r0, dx, dy) : window.__gd.snapMove(drag.r0, dx, dy); dx = s.dx; dy = s.dy; }
+    const k = drag.k, o = drag.out, b = drag.o, ddx = dx / k, ddy = dy / k, n = drag.node;
+    if (drag.mode === 'move') { o.x = r2(b.x + ddx); o.y = r2(b.y + ddy); place(n, o.x, o.y, n.classList.contains('rdline') ? (n.classList.contains('rdh') ? b.w : 0) : b.w, n.classList.contains('rdline') ? (n.classList.contains('rdv') ? b.h : 0) : b.h); }
+    else if (drag.mode === 'size') {
+      if (n.classList.contains('rdline')) { if (n.classList.contains('rdh')) o.w = Math.max(2, r2(b.w + ddx)); else o.h = Math.max(2, r2(b.h + ddy)); }
+      else { o.w = Math.max(4, r2(b.w + ddx)); o.h = Math.max(3, r2(b.h + ddy)); }
+      place(n, b.x, b.y, o.w, o.h);
+    } else if (drag.mode === 'col') {
+      const ci = +drag.colG.dataset.col, tb = n.closest('.rdtable'); drag.ci = ci; drag.dw = Math.max(4, r2(b.w + ddx));
+      const cells = [...tb.querySelectorAll('.rdcell')], dwd = drag.dw - b.w;
+      cells.forEach(c => { const cc = +c.dataset.col, w = parseFloat(c.style.getPropertyValue('--w')), x = parseFloat(c.style.getPropertyValue('--x')); if (c.dataset.base == null) c.dataset.base = x + '|' + w; const [bx, bw] = c.dataset.base.split('|').map(Number); if (cc === ci) c.style.setProperty('--w', bw + dwd); else if (cc > ci) c.style.setProperty('--x', bx + dwd); });
+    } else if (drag.mode === 'row') {
+      drag.dh = Math.max(4, r2(b.h + ddy)); n.style.setProperty('--h', drag.dh);
+    }
+    tip(ev, drag.mode === 'col' ? 'Column ' + (+drag.colG.dataset.col + 1) + '  W ' + drag.dw : drag.mode === 'row' ? 'Row H ' + drag.dh : 'X ' + o.x + '  Y ' + o.y + '  W ' + o.w + '  H ' + o.h);
+  });
+  let tipEl = null;
+  function tip(ev, t) { if (!tipEl) { tipEl = el('div', 'rdtip'); document.body.appendChild(tipEl); } tipEl.hidden = false; tipEl.textContent = t; tipEl.style.left = (ev.clientX + 14) + 'px'; tipEl.style.top = (ev.clientY + 14) + 'px'; }
+  window.addEventListener('pointerup', () => {
+    const d = drag; if (!d) return; drag = null;
+    document.body.classList.remove('dragging'); if (tipEl) tipEl.hidden = true; if (window.__gd) window.__gd.clear();
+    if (!d.moved) { if (d.kind !== 'cell') select(d.nm); else select(d.nm); return; }
+    const o = d.out, nm = d.nm;
+    if (d.mode === 'col') { edit(dd => { const tb = byName(dd, nm); const t = tb.closest ? tb : tb; let p = tb; while (p && p.localName !== 'Table') p = p.parentNode; const c = kids(kid(p, 'TableColumns'), 'TableColumn')[d.ci]; if (c) setKid(c, 'Width', ptS(d.dw)); }); return; }
+    if (d.mode === 'row') { edit(dd => { const tb = byName(dd, nm); let tr = tb; while (tr && tr.localName !== 'TableRow') tr = tr.parentNode; if (tr) setKid(tr, 'Height', ptS(d.dh)); }); return; }
+    edit(dd => {
+      const n = byName(dd, nm); if (!n) return;
+      if (d.mode === 'move') { setKid(n, 'Left', ptS(o.x)); setKid(n, 'Top', ptS(o.y)); }
+      else if (n.localName === 'Table') {
+        const cols = kids(kid(n, 'TableColumns'), 'TableColumn'), tot = cols.reduce((a, c) => a + toPt(txt(c, 'Width')), 0), f = tot ? o.w / tot : 1;
+        cols.forEach(c => setKid(c, 'Width', ptS(toPt(txt(c, 'Width')) * f)));
+      } else { if (d.node.classList.contains('rdline')) { if (d.node.classList.contains('rdh')) setKid(n, 'Width', ptS(o.w)); else setKid(n, 'Height', ptS(o.h)); } else { setKid(n, 'Width', ptS(o.w)); setKid(n, 'Height', ptS(o.h)); } }
+    });
+  });
+  desk.addEventListener('dblclick', ev => { if (!active) return; const it = ev.target.closest('.rdt'); if (it) { select(it.dataset.name); const v = box.querySelector('textarea'); if (v) { v.focus(); v.select(); } } });
+  desk.addEventListener('click', ev => { if (active && !ev.target.closest('.rdi,.rdtab')) select(''); });
+
+  document.addEventListener('keydown', ev => {
+    if (!active || !sel) return;
+    const tg = ev.target; if (tg && /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)) return;
+    if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); delSel(); return; }
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'd') { ev.preventDefault(); dupSel(); return; }
+    const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key]; if (!dir) return;
+    ev.preventDefault();
+    const st = ev.shiftKey ? 10 : 1;
+    edit(d => { const n = byName(d, sel); if (!n || n.localName === 'Table' && false) return; if (!kid(n, 'Left') && !kid(n, 'Top')) return; setKid(n, 'Left', ptS(toPt(txt(n, 'Left')) + dir[0] * st)); setKid(n, 'Top', ptS(toPt(txt(n, 'Top')) + dir[1] * st)); });
+  });
+  function inCell(n) { let p = n.parentNode; while (p && p.nodeType === 1) { if (p.localName === 'TableCell') return true; p = p.parentNode; } return false; }
+  function delSel() { edit(d => { const n = byName(d, sel); if (!n) return; if (inCell(n)) { setKid(n, 'Value', ''); return; } n.remove(); return ''; }); }
+  function dupSel() { edit(d => { const n = byName(d, sel); if (!n || inCell(n)) return; const c = n.cloneNode(true); renameDeep(d, c); setKid(c, 'Left', ptS(toPt(txt(n, 'Left')) + 10)); setKid(c, 'Top', ptS(toPt(txt(n, 'Top')) + 10)); n.parentNode.appendChild(c); return c.getAttribute('Name'); }); }
+
+  /* ---------- table structure ---------- */
+  function tableOf(n) { let p = n; while (p && p.localName !== 'Table') p = p.parentNode; return p; }
+  function cellIndex(n) { let tc = n; while (tc && tc.localName !== 'TableCell') tc = tc.parentNode; return tc ? [...tc.parentNode.children].filter(c => c.localName === 'TableCell').indexOf(tc) : -1; }
+  function colOp(op) {
+    edit(d => {
+      const n = byName(d, sel), t = n && tableOf(n); if (!t) return; const ci = cellIndex(n); if (ci < 0) return;
+      const cols = kids(kid(t, 'TableColumns'), 'TableColumn'), rows = [...t.getElementsByTagName('TableRow')];
+      if (op === 'del') { if (cols.length < 2) return; cols[ci].remove(); rows.forEach(r => { const c = kids(kid(r, 'TableCells'), 'TableCell')[ci]; if (c) c.remove(); }); return ''; }
+      const nc = cols[ci].cloneNode(true); cols[ci].after(nc);
+      rows.forEach(r => { const cells = kids(kid(r, 'TableCells'), 'TableCell'), c = cells[ci]; if (!c) return; const cc = c.cloneNode(true); renameDeep(d, cc); c.after(cc); const tb = kid(kid(cc, 'ReportItems'), 'Textbox'); if (tb && r.parentNode.parentNode.localName === 'Header') setKid(tb, 'Value', 'NEW'); });
+      return '';
+    });
+  }
+
+  /* ---------- property panel ---------- */
+  function hidePanel() { if (box.dataset.rd) { box.hidden = true; box.dataset.rd = ''; box.replaceChildren(); } }
+  const COLORS = ['Black', 'White', 'Gray', 'LightGray', 'Red', 'Blue', 'Green', 'Orange', 'Navy', 'Maroon'];
+  function colorHex(v) { if (/^#[0-9a-f]{6}$/i.test(v || '')) return v; if (!v) return ''; const c = document.createElement('canvas').getContext('2d'); c.fillStyle = '#000'; c.fillStyle = v; const x = c.fillStyle; return /^#[0-9a-f]{6}$/i.test(x) ? x : ''; }
+  function showPanel() {
+    const d = load(); const n = d && sel ? byName(d, sel) : null;
+    if (!n) { hidePanel(); return; }
+    const fresh = !box.dataset.rd || box.dataset.sel !== sel;
+    if (!fresh && document.activeElement && box.contains(document.activeElement)) return;
+    box.replaceChildren(); box.dataset.rd = '1'; box.dataset.sel = sel; box.hidden = false;
+    const type = n.localName, cell = inCell(n), st = style(n);
+    const head = el('div', 'sbh'); head.appendChild(el('b', '', (cell ? 'Table cell' : type) + ' · ' + sel + (cell ? ' · column ' + (cellIndex(n) + 1) : '')));
+    const hb = el('span', 'sbb');
+    const btn = (t, f, title) => { const b = el('button', 'btn sm', t); b.type = 'button'; if (title) b.title = title; b.addEventListener('click', f); hb.appendChild(b); return b; };
+    if (cell) { btn('Select table', () => select(tableOf(n).getAttribute('Name'))); btn('Add column', () => colOp('add'), 'Copies this column to the right'); btn('Delete column', () => colOp('del')); btn('Clear text', delSel); }
+    else { btn('Duplicate', dupSel); btn('Delete', delSel); }
+    btn('Undo', () => repxUndo()); btn('Close', () => select(''));
+    head.appendChild(hb); box.appendChild(head);
+    const g = el('div', 'sbg'); box.appendChild(g);
+    const add = (lab, ctl, wide) => { const l = el('label', wide ? 'wide' : '', lab); l.appendChild(ctl); g.appendChild(l); return ctl; };
+    const apply = fn => edit(dd => { const nn = byName(dd, sel); if (nn) fn(nn); });
+    const inp = (v, fn, type, step) => { const i = el('input'); i.type = type || 'text'; if (step) i.step = step; i.value = v == null ? '' : v; i.addEventListener('change', () => fn(i.value)); return i; };
+    const numIn = (v, fn, step) => inp(v === '' ? '' : r2(v), x => { const f = parseFloat(x); if (isFinite(f)) fn(f); }, 'number', step || '0.5');
+    const sel1 = (opts, v, fn) => { const s = el('select'); opts.forEach(o => { const op = el('option', '', Array.isArray(o) ? o[0] : o); op.value = Array.isArray(o) ? o[1] : o; s.appendChild(op); }); s.value = v; s.addEventListener('change', () => fn(s.value)); return s; };
+    const chk = (v, fn) => { const c = el('input'); c.type = 'checkbox'; c.checked = !!v; c.addEventListener('change', () => fn(c.checked)); return c; };
+    const seg = (opts, v, fn) => { const s = el('div', 'seg'); opts.forEach(([l, x]) => { const b = el('button', '', l); b.type = 'button'; b.setAttribute('aria-pressed', String(v.toLowerCase() === x.toLowerCase())); b.addEventListener('click', () => fn(x)); s.appendChild(b); }); return s; };
+    const colIn = (v, fn, none) => { const w = el('span', 'colw'); const c = el('input'); c.type = 'color'; c.value = colorHex(v) || '#ffffff'; c.addEventListener('change', () => fn(c.value)); w.appendChild(c); if (none) { const x = el('button', 'btn sm', 'None'); x.type = 'button'; x.addEventListener('click', () => fn('')); w.appendChild(x); } return w; };
+
+    if (type === 'Textbox') {
+      const ta2 = el('textarea'); ta2.rows = 2; ta2.spellcheck = false; ta2.value = txt(n, 'Value');
+      ta2.addEventListener('change', () => apply(nn => setKid(nn, 'Value', ta2.value)));
+      add('Value. Text, or an expression such as =Parameters!TRN.Value or =Fields!qty.Value', ta2, true);
+      const fam = ['Arial', 'Times New Roman', 'Courier New', 'Tahoma', 'Verdana', 'Segoe UI', 'Calibri', 'Noto Sans Malayalam'];
+      const cf = st.FontFamily || 'Arial'; if (!fam.includes(cf)) fam.push(cf);
+      add('Font', sel1(fam, cf, v => apply(nn => sset(nn, 'FontFamily', v === 'Arial' ? '' : v))));
+      add('Size (pt)', numIn(toPt(st.FontSize) || 10, v => apply(nn => sset(nn, 'FontSize', ptS(v))), '0.5'));
+      add('Bold', chk(/bold/i.test(st.FontWeight || ''), v => apply(nn => sset(nn, 'FontWeight', v ? 'Bold' : ''))));
+      add('Italic', chk(/italic/i.test(st.FontStyle || ''), v => apply(nn => sset(nn, 'FontStyle', v ? 'Italic' : ''))));
+      add('Underline', chk(/underline/i.test(st.TextDecoration || ''), v => apply(nn => sset(nn, 'TextDecoration', v ? 'Underline' : ''))));
+      add('Text colour', colIn(st.Color || '#000000', v => apply(nn => sset(nn, 'Color', v))));
+      add('Background', colIn(st.BackgroundColor, v => apply(nn => sset(nn, 'BackgroundColor', v)), true));
+      add('Align', seg([['Left', 'Left'], ['Center', 'Center'], ['Right', 'Right']], st.TextAlign || 'Left', v => apply(nn => sset(nn, 'TextAlign', v))), true);
+      add('Vertical align', seg([['Top', 'Top'], ['Middle', 'Middle'], ['Bottom', 'Bottom']], st.VerticalAlign || 'Top', v => apply(nn => sset(nn, 'VerticalAlign', v))), true);
+      add('Number / date format', inp(st.Format || '', v => apply(nn => sset(nn, 'Format', v.trim()))));
+      add('Wrap and grow (CanGrow)', chk(/true/i.test(txt(n, 'CanGrow')), v => apply(nn => setKid(nn, 'CanGrow', v ? 'true' : ''))));
+      [['PaddingLeft', 'Pad left'], ['PaddingRight', 'Pad right'], ['PaddingTop', 'Pad top'], ['PaddingBottom', 'Pad bottom']].forEach(([k, l]) => add(l + ' (pt)', numIn(toPt(st[k]), v => apply(nn => sset(nn, k, ptS(v))))));
+    }
+    if (type === 'Textbox' || type === 'Rectangle') {
+      SIDES.forEach(sd => { const on = !!BSTY[(st.BorderStyle[sd] || st.BorderStyle.Default || 'None').toLowerCase()]; add('Border ' + sd.toLowerCase(), chk(on, v => apply(nn => { const cs = style(nn), cur = Object.values(cs.BorderStyle).find(x => BSTY[x.toLowerCase()]) || 'Solid'; bset(nn, 'BorderStyle', sd, v ? cur : 'None'); if (v && !(cs.BorderColor[sd] || cs.BorderColor.Default)) bset(nn, 'BorderColor', sd, 'Black'); }))); });
+      add('Border style', sel1(['Solid', 'Dashed', 'Dotted', 'Double'], (() => { const x = Object.values(st.BorderStyle).find(v => BSTY[v.toLowerCase()]); return x ? x[0].toUpperCase() + x.slice(1).toLowerCase() : 'Solid'; })(), v => apply(nn => SIDES.forEach(sd => { const cur = (style(nn).BorderStyle[sd] || style(nn).BorderStyle.Default || 'None'); if (BSTY[cur.toLowerCase()]) bset(nn, 'BorderStyle', sd, v); }))));
+      add('Border colour', colIn(Object.values(st.BorderColor)[0] || 'Black', v => apply(nn => { const g = kid(kid(nn, 'Style'), 'BorderColor'); SIDES.concat(['Default']).forEach(sd => { if (sd === 'Default' || (g && kid(g, sd))) bset(nn, 'BorderColor', sd, v); }); })));
+      add('Border width (pt)', numIn(toPt(Object.values(st.BorderWidth)[0] || '1pt'), v => apply(nn => bset(nn, 'BorderWidth', 'Default', ptS(v)))));
+    }
+    if (type === 'Line') {
+      add('Colour', colIn(st.BorderColor.Default || 'Black', v => apply(nn => bset(nn, 'BorderColor', 'Default', v))));
+      add('Thickness (pt)', numIn(toPt(st.BorderWidth.Default || '1pt'), v => apply(nn => bset(nn, 'BorderWidth', 'Default', ptS(v)))));
+      add('Style', sel1(['Solid', 'Dashed', 'Dotted', 'Double'], (st.BorderStyle.Default || 'Solid'), v => apply(nn => bset(nn, 'BorderStyle', 'Default', v))));
+    }
+    if (cell) {
+      const tr = (() => { let p = n; while (p && p.localName !== 'TableRow') p = p.parentNode; return p; })(), t = tableOf(n), ci = cellIndex(n), col = kids(kid(t, 'TableColumns'), 'TableColumn')[ci];
+      add('Column width (pt)', numIn(toPt(txt(col, 'Width')), v => apply(nn => { const tt = tableOf(nn); setKid(kids(kid(tt, 'TableColumns'), 'TableColumn')[cellIndex(nn)], 'Width', ptS(v)); })));
+      add('Row height (pt)', numIn(toPt(txt(tr, 'Height')), v => apply(nn => { let p = nn; while (p && p.localName !== 'TableRow') p = p.parentNode; setKid(p, 'Height', ptS(v)); })));
+    } else if (type === 'Table') {
+      add('Left (pt)', numIn(toPt(txt(n, 'Left')), v => apply(nn => setKid(nn, 'Left', ptS(v)))));
+      add('Top (pt)', numIn(toPt(txt(n, 'Top')), v => apply(nn => setKid(nn, 'Top', ptS(v)))));
+      const cols = kids(kid(n, 'TableColumns'), 'TableColumn');
+      add('Total width (pt)', numIn(cols.reduce((a, c) => a + toPt(txt(c, 'Width')), 0), v => apply(nn => { const cs = kids(kid(nn, 'TableColumns'), 'TableColumn'), tot = cs.reduce((a, c) => a + toPt(txt(c, 'Width')), 0), f = tot ? v / tot : 1; cs.forEach(c => setKid(c, 'Width', ptS(toPt(txt(c, 'Width')) * f))); })));
+      const wide = el('div', 'rdcols'); cols.forEach((c, i) => { const l = el('label', '', 'Col ' + (i + 1)); l.appendChild(numIn(toPt(txt(c, 'Width')), v => apply(nn => setKid(kids(kid(nn, 'TableColumns'), 'TableColumn')[i], 'Width', ptS(v))))); wide.appendChild(l); }); add('Column widths (pt)', wide, true);
+      [['Header', 'Header row height'], ['Details', 'Row height'], ['Footer', 'Footer row height']].forEach(([s, l]) => { const q = kid(n, s), r = q && kid(kid(q, 'TableRows'), 'TableRow'); if (r) add(l + ' (pt)', numIn(toPt(txt(r, 'Height')), v => apply(nn => setKid(kid(kid(kid(nn, s), 'TableRows'), 'TableRow'), 'Height', ptS(v))))); });
+    } else {
+      add('Left (pt)', numIn(toPt(txt(n, 'Left')), v => apply(nn => setKid(nn, 'Left', ptS(v)))));
+      add('Top (pt)', numIn(toPt(txt(n, 'Top')), v => apply(nn => setKid(nn, 'Top', ptS(v)))));
+      add('Width (pt)', numIn(toPt(txt(n, 'Width')), v => apply(nn => setKid(nn, 'Width', ptS(v)))));
+      add('Height (pt)', numIn(toPt(txt(n, 'Height')), v => apply(nn => setKid(nn, 'Height', ptS(v)))));
+    }
+    if (type === 'Textbox' && !cell || type === 'Rectangle') {
+      const hid = txt(kid(n, 'Visibility'), 'Hidden');
+      add('Hidden when (expression, empty = always shown)', inp(hid, v => apply(nn => { let vis = kid(nn, 'Visibility'); if (!v.trim()) { if (vis) vis.remove(); return; } if (!vis) { vis = mk(nn, 'Visibility'); nn.appendChild(vis); } setKid(vis, 'Hidden', v.trim()); })), true);
+    }
+  }
+
+  /* ---------- page settings ---------- */
+  const pageBox = $('rpage');
+  function showPage() {
+    if (!pageBox.hidden) { pageBox.hidden = true; return; }
+    const d = load(); if (!d || !model) return; const r = d.documentElement;
+    pageBox.replaceChildren(); pageBox.hidden = false;
+    const head = el('div', 'sbh'); head.appendChild(el('b', '', 'Page, header and footer'));
+    const x = el('button', 'btn sm', 'Close'); x.type = 'button'; x.addEventListener('click', () => { pageBox.hidden = true; }); head.appendChild(x); pageBox.appendChild(head);
+    const g = el('div', 'sbg'); pageBox.appendChild(g);
+    const add = (lab, ctl, wide) => { const l = el('label', wide ? 'wide' : '', lab); l.appendChild(ctl); g.appendChild(l); };
+    const numIn = (v, fn) => { const i = el('input'); i.type = 'number'; i.step = '1'; i.value = r2(v); i.addEventListener('change', () => { const f = parseFloat(i.value); if (isFinite(f)) fn(f); }); return i; };
+    const set = (tag, v) => edit(dd => { const rr = dd.documentElement; setKid(rr, tag, ptS(v)); if (tag === 'PageWidth' || tag === 'LeftMargin' || tag === 'RightMargin') { const rt = kid(rr, 'PageWidth'); setKid(rr, 'Width', ptS(toPt(txt(rr, 'PageWidth')) - toPt(txt(rr, 'LeftMargin')) - toPt(txt(rr, 'RightMargin')))); } });
+    const hs = (tag, v) => edit(dd => { const n = kid(dd.documentElement, tag); if (n) setKid(n, 'Height', ptS(v)); });
+    const pre = el('select'); [['Preset size…', ''], ['A4 portrait', '595.28x841.89'], ['A4 landscape', '841.89x595.28'], ['A5 portrait', '419.53x595.28'], ['Letter', '612x792'], ['Half letter / invoice', '396x612'], ['80 mm roll', '226.77x600'], ['58 mm roll', '164.41x600']].forEach(([l, v]) => { const o = el('option', '', l); o.value = v; pre.appendChild(o); });
+    pre.addEventListener('change', () => { if (!pre.value) return; const [w, h] = pre.value.split('x').map(Number); edit(dd => { const rr = dd.documentElement; setKid(rr, 'PageWidth', ptS(w)); setKid(rr, 'PageHeight', ptS(h)); setKid(rr, 'Width', ptS(w - toPt(txt(rr, 'LeftMargin')) - toPt(txt(rr, 'RightMargin')))); }); });
+    add('Paper size', pre, true);
+    add('Page width (pt)', numIn(model.pw, v => set('PageWidth', v))); add('Page height (pt)', numIn(model.ph, v => set('PageHeight', v)));
+    add('Left margin (pt)', numIn(model.ml, v => set('LeftMargin', v))); add('Right margin (pt)', numIn(model.mr, v => set('RightMargin', v)));
+    add('Top margin (pt)', numIn(model.mt, v => set('TopMargin', v))); add('Bottom margin (pt)', numIn(model.mb, v => set('BottomMargin', v)));
+    add('Header height (pt)', numIn(model.hh, v => hs('PageHeader', v))); add('Footer height (pt)', numIn(model.fh, v => hs('PageFooter', v)));
+    const flagIn = (node, tag) => { const c = el('input'); c.type = 'checkbox'; c.checked = node ? flag(node, tag) : false; c.addEventListener('change', () => edit(dd => { const n = kid(dd.documentElement, node.localName); setKid(n, tag, c.checked ? 'true' : 'false'); })); return c; };
+    if (model.header) { add('Header on first page', flagIn(model.header, 'PrintOnFirstPage')); add('Header on last page', flagIn(model.header, 'PrintOnLastPage')); }
+    if (model.footer) { add('Footer on first page', flagIn(model.footer, 'PrintOnFirstPage')); add('Footer on last page', flagIn(model.footer, 'PrintOnLastPage')); }
+  }
+
+  /* ---------- toolbar ---------- */
+  function addItem(type) {
+    const reg = $('radd-in').value, y = reg === 'Body' ? 20 : 4;
+    edit(d => { const n = newItem(d, type, reg, 20, y); return n.getAttribute('Name'); });
+  }
+  $('radd-text').addEventListener('click', () => addItem('text'));
+  $('radd-line').addEventListener('click', () => addItem('line'));
+  $('radd-box').addEventListener('click', () => addItem('rect'));
+  $('radd-page').addEventListener('click', showPage);
+  $('radd-undo').addEventListener('click', () => repxUndo());
+  $('radd-data').addEventListener('click', () => { const d = load(); if (!d) return; const S = sampleNow(d); jt.value = JSON.stringify(S, null, 2); readJSON(); render(); say(true, 'Sample data is in the Data tab. Change the Parameters and Rows there to see the report update.'); try { setTab('data'); } catch (e) { /* ignore */ } });
+
+  /* ---------- loading ---------- */
+  function loadSample() {
+    ta.value = RDLC_SAMPLE; fitted = false; sel = '';
+    const d = load(); if (d) { jt.value = JSON.stringify(defaultSample(d), null, 2); readJSON(); }
+    ta.dispatchEvent(new Event('input')); render();
+  }
+  function onOpen(text) {
+    fitted = false; sel = ''; hist.length = 0;
+    ta.value = text; const d = load(); if (d) { jt.value = JSON.stringify(defaultSample(d), null, 2); readJSON(); }
+    ta.dispatchEvent(new Event('input')); render();
+  }
+  const prevGp = window.__gdPaper;
+  window.__gdPaper = () => active ? desk.querySelector('.rdpage') : (prevGp ? prevGp() : null);
+  window.__rd = {
+    get active() { return active; }, render: renderRdlc, loadSample, onOpen, select, edit, evalValue, state: () => ({ sel, model }),
+    leave() { if (!active) return; active = false; sel = ''; hidePanel(); $('radd').hidden = true; pageBox.hidden = true; }
+  };
+})();
+/* <<<p16 */
 
 /* Start with the last session, or the POS Commands sample */
 let startXml = SAMPLES.pos(), startJson = POS_DATA;
@@ -4576,6 +5271,7 @@ setMode(mode);
     if(/^\{\s*"format"\s*:\s*"pdf-edits"/.test(s)) return 'PDF edits';
     if(/^\^XA|\^XA/.test(s.slice(0,400))) return 'ZPL label';
     if(/^r[A-Z]{3,}|^\s*sLABEL|wTEXT/m.test(s.slice(0,600))&&!/^</.test(s)) return 'Label TEXT/1DB';
+    if(/<Report\b[^>]*reportdefinition/i.test(s.slice(0,1500))) return 'RDLC report';
     if(/<XtraReports/i.test(s.slice(0,1200))) return 'REPX report';
     if(/<Commands/i.test(s.slice(0,600))) return 'POS commands';
     if(/<epos-print/i.test(s.slice(0,600))) return 'ePOS-Print';
