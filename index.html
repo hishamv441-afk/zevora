@@ -435,6 +435,7 @@ body.areamode .pdftx,body.areamode .pdfim,body.areamode .pe{pointer-events:none}
 #rpage{max-height:260px}
 @media print{.isrd .desk{display:block}.rdpage{break-after:page;box-shadow:none;margin:0!important}.rdreg{border:0!important}.rdrl,.rdgrip,.rdtab,.rdcol,.rdrowh{display:none!important}.rdi:hover,.rdi.sel{outline:none}#radd,#rpage{display:none!important}}
 .rdt>.rdtx{min-width:0}#radd .zhint{flex:1 1 100%;font-size:12px;color:var(--muted)}
+.rdimg{overflow:visible}.rdimg>img{width:100%;height:100%;display:block;pointer-events:none}.rdimg>.rdtx{font:11px sans-serif;color:#888}
 </style>
 <div class="app">
   <header class="bar">
@@ -538,6 +539,7 @@ body.areamode .pdftx,body.areamode .pdfim,body.areamode .pe{pointer-events:none}
         <b>RDLC</b>
         <select id="radd-in" class="btn sm" aria-label="Add to"><option value="PageHeader">Add to: Page header</option><option value="Body">Add to: Body</option><option value="PageFooter">Add to: Page footer</option></select>
         <button type="button" class="btn sm" id="radd-text">Add text</button>
+        <button type="button" class="btn sm" id="radd-img" title="Insert a logo or picture into the report">Add image</button><input type="file" id="radd-imgfile" accept="image/png,image/jpeg,image/gif,image/bmp" hidden>
         <button type="button" class="btn sm" id="radd-line">Add line</button>
         <button type="button" class="btn sm" id="radd-box">Add box</button>
         <button type="button" class="btn sm" id="radd-page" title="Paper size, margins, header and footer height">Page settings</button>
@@ -4843,7 +4845,7 @@ $('prn').addEventListener('click', () => window.print());
   function imageEl(n) {
     const d = el('div', 'rdi rdimg'); d.dataset.name = n.getAttribute('Name'); d.dataset.kind = 'Image';
     const src = txt(n, 'Source'), v = txt(n, 'Value');
-    if (/embedded/i.test(src) && model.images[v]) { const im = el('img'); im.src = model.images[v]; im.draggable = false; d.appendChild(im); }
+    if (/embedded/i.test(src) && model.images[v]) { const im = el('img'); im.src = model.images[v]; im.draggable = false; const sz = txt(n, 'Sizing').toLowerCase(); im.style.objectFit = sz === 'fit' ? 'fill' : sz === 'clip' ? 'none' : 'contain'; im.style.objectPosition = 'left top'; d.appendChild(im); }
     else d.appendChild(el('span', 'rdtx', 'Image: ' + (v || src)));
     return d;
   }
@@ -5154,6 +5156,10 @@ $('prn').addEventListener('click', () => window.print());
       add('Border colour', colIn(Object.values(st.BorderColor)[0] || 'Black', v => apply(nn => { const g = kid(kid(nn, 'Style'), 'BorderColor'); SIDES.concat(['Default']).forEach(sd => { if (sd === 'Default' || (g && kid(g, sd))) bset(nn, 'BorderColor', sd, v); }); })));
       add('Border width (pt)', numIn(toPt(Object.values(st.BorderWidth)[0] || '1pt'), v => apply(nn => bset(nn, 'BorderWidth', 'Default', ptS(v)))));
     }
+    if (type === 'Image') {
+      const b = el('button', 'btn sm', 'Choose another image…'); b.type = 'button'; b.addEventListener('click', () => pickImage(true)); add('Replace with', b, true);
+      add('Sizing', sel1([['Fit proportionally', 'FitProportional'], ['Stretch to the box', 'Fit'], ['Original size (clip)', 'Clip']], txt(n, 'Sizing') || 'FitProportional', v => apply(nn => setKid(nn, 'Sizing', v))), true);
+    }
     if (type === 'Line') {
       add('Colour', colIn(st.BorderColor.Default || 'Black', v => apply(nn => bset(nn, 'BorderColor', 'Default', v))));
       add('Thickness (pt)', numIn(toPt(st.BorderWidth.Default || '1pt'), v => apply(nn => bset(nn, 'BorderWidth', 'Default', ptS(v)))));
@@ -5207,12 +5213,42 @@ $('prn').addEventListener('click', () => window.print());
     if (model.footer) { add('Footer on first page', flagIn(model.footer, 'PrintOnFirstPage')); add('Footer on last page', flagIn(model.footer, 'PrintOnLastPage')); }
   }
 
+  /* ---------- images ---------- */
+  const readFile = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = () => rej(new Error('Could not read the image.')); r.readAsDataURL(f); });
+  const dims = url => new Promise(res => { const i = new Image(); i.onload = () => res([i.naturalWidth, i.naturalHeight]); i.onerror = () => res([120, 60]); i.src = url; });
+  function putImage(d, mime, b64) {
+    const r = d.documentElement; let box2 = kid(r, 'EmbeddedImages');
+    if (!box2) { box2 = mk(r, 'EmbeddedImages'); const ds = kid(r, 'DataSources'); if (ds) r.insertBefore(box2, ds); else r.appendChild(box2); }
+    const nm = uniqueName(d, 'Image_data'), e = mk(r, 'EmbeddedImage'); e.setAttribute('Name', nm);
+    const a = mk(r, 'MIMEType'); a.textContent = mime; e.appendChild(a);
+    const b = mk(r, 'ImageData'); b.textContent = b64; e.appendChild(b); box2.appendChild(e); return nm;
+  }
+  async function pickImage(replace) {
+    const inp = $('radd-imgfile'); inp.value = '';
+    const f = await new Promise(res => { inp.onchange = () => res(inp.files && inp.files[0]); inp.click(); });
+    if (!f) return;
+    if (!/^image\/(png|jpe?g|gif|bmp)$/i.test(f.type)) { say(false, 'Use a PNG, JPEG, GIF or BMP image.'); return; }
+    const url = await readFile(f), m = /^data:([^;]+);base64,(.*)$/.exec(url); if (!m) return;
+    const [iw, ih] = await dims(url), w = Math.min(120, iw * .75), h = w * ih / iw;
+    const reg = $('radd-in').value;
+    edit(d => {
+      const nmData = putImage(d, m[1], m[2]);
+      if (replace && sel) { const n = byName(d, sel); if (n && n.localName === 'Image') { setKid(n, 'Source', 'Embedded'); setKid(n, 'Value', nmData); setKid(n, 'MIMEType', m[1]); return; } }
+      const ri = regionNode(d, reg), n = mk(ri, 'Image'); n.setAttribute('Name', uniqueName(d, 'Image'));
+      const add = (k, v) => { const c = mk(n, k); c.textContent = v; n.appendChild(c); };
+      add('Source', 'Embedded'); add('Value', nmData); add('MIMEType', m[1]); add('Sizing', 'FitProportional');
+      add('Height', ptS(h)); add('Width', ptS(w)); add('Left', ptS(20)); add('Top', ptS(reg === 'Body' ? 20 : 4));
+      ri.appendChild(n); return n.getAttribute('Name');
+    });
+  }
+
   /* ---------- toolbar ---------- */
   function addItem(type) {
     const reg = $('radd-in').value, y = reg === 'Body' ? 20 : 4;
     edit(d => { const n = newItem(d, type, reg, 20, y); return n.getAttribute('Name'); });
   }
   $('radd-text').addEventListener('click', () => addItem('text'));
+  $('radd-img').addEventListener('click', () => pickImage(false));
   $('radd-line').addEventListener('click', () => addItem('line'));
   $('radd-box').addEventListener('click', () => addItem('rect'));
   $('radd-page').addEventListener('click', showPage);
