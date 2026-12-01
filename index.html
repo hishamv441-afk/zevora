@@ -3293,6 +3293,7 @@ $('prn').addEventListener('click', () => window.print());
     const k = kindNow(), has = !!target() || k === 'pdf';
     const opts = k === 'pdf' ? [['pdfedit', 'Edited PDF (.pdf)'], ['pdf', 'Print the preview (browser print dialog)'], ['orig', 'Original PDF (.pdf)']] : [['png', 'PNG image'], ['pdf', 'PDF (browser print dialog)'], ['html', 'HTML page'], ['txt', 'Plain text']];
     if (k === 'xml' && target() && target().classList.contains('slip')) opts.push(['escpos', 'ESC/POS printer file (.prn)']);
+    if (k === 'zpl') opts.push(['tspl', 'Printer language: TSPL (TSC and many label printers)'], ['epl', 'Printer language: EPL2 (older Zebra, Eltron)'], ['cpcl', 'Printer language: CPCL (mobile printers)'], ['zpl2', 'Printer language: ZPL (Zebra)']);
     opts.push(['src', k === 'pdf' ? 'Edit list (.json)' : k === 'zpl' ? 'Original ZPL (.zpl)' : k === 'prn' ? 'Original printer file (.prn)' : isRdlcSrc(ta.value) ? 'Edited report (.rdlc)' : 'Original template (.xml)']);
     opts.push(['json', 'Sample data (.json)']);
     const cur = fmtSel.value;
@@ -3381,6 +3382,7 @@ $('prn').addEventListener('click', () => window.print());
     if (fmt === 'src') return k === 'zpl' ? { name: 'label.zpl', data: ta.value, type: 'text/plain', raw: true }
       : k === 'prn' ? { name: 'receipt.prn', data: prnToBytes(ta.value), type: 'application/octet-stream', raw: true }
       : isRdlcSrc(ta.value) ? { name: 'report.rdlc', data: ta.value, type: 'application/xml' } : { name: 'template.xml', data: ta.value, type: 'application/xml' };
+    if (window.__lbc && window.__lbc.ext[fmt]) { const c = window.__lbc.convert(fmt); if (c.warns.length) say(c.warns.join(' '), true); return { name: c.name, data: c.data, type: 'text/plain', raw: true }; }
     if (fmt === 'json') return { name: 'sample-data.json', data: jt.value, type: 'application/json' };
     if (fmt === 'pdf') return { name: 'printout.pdf', pdf: true, mm: 0 };
     if (!el) throw new Error('Nothing is drawn yet. Fix the template first.');
@@ -5274,6 +5276,79 @@ $('prn').addEventListener('click', () => window.print());
   };
 })();
 /* <<<p16 */
+/* >>>p17 label language converter: ZPL / label TEXT-1DB to TSPL, EPL2, CPCL, ZPL */
+(function () {
+  const R = Math.round, cl = (v, a, b) => Math.max(a, Math.min(b, v));
+  const rot = o => ({ N: 0, R: 90, I: 180, B: 270 })[o] || 0;
+  const asciiOnly = s => /^[\x20-\x7E]*$/.test(s);
+  function model() {
+    const run = isLblSrc(ta.value) ? lblRun : zplRun;
+    const res = run(ta.value, data), L = res.labels[0];
+    if (!L || !L.els.length) throw new Error('There is nothing on the label to convert yet.');
+    const els = [];
+    L.els.forEach(e => {
+      if (e.k === 'txt') {
+        const h = e.fixed ? e.fixed.ch * (e.my || 1) : (e.h || 30), w = e.fixed ? e.fixed.cw * (e.mx || 1) : (e.w || 0);
+        els.push({ k: 'txt', x: Math.max(0, R(e.x)), y: Math.max(0, R(e.ft ? e.y - h : e.y)), h, w, o: e.o || 'N', t: e.text });
+      } else if (e.k === 'bar') els.push({ k: 'bar', x: R(e.x), y: R(e.y), h: e.h || 60, bw: e.bw || 2, hri: e.hri !== false, t: e.text });
+      else if (e.k === 'qr') els.push({ k: 'qr', x: R(e.x), y: R(e.y), m: e.m || 4, t: e.text });
+      else if (e.k === 'box') els.push({ k: 'box', x: R(e.x), y: R(e.y), w: R(e.w), h: R(e.h), t: R(e.t || 1) });
+    });
+    const dpi = zdpi, pw = L.pw || 812, ll = L.ll || Math.max(...els.map(e => e.y + (e.h || 40))) + 20;
+    return { els, dpi, pw, ll, mmw: Math.round(pw * 25.4 / dpi * 10) / 10, mmh: Math.round(ll * 25.4 / dpi * 10) / 10, warns: [] };
+  }
+  const Q = s => String(s).replace(/"/g, '\\"');
+  function nonAscii(m, e) { if (!asciiOnly(e.t)) m.warns.push('Text "' + e.t.slice(0, 20) + '" has non-English letters. Printer built-in fonts cannot print them, so use a bitmap or a graphic.'); }
+
+  function tspl(m) {
+    const o = ['SIZE ' + m.mmw + ' mm,' + m.mmh + ' mm', 'GAP 2 mm,0 mm', 'DIRECTION 1', 'CLS'];
+    m.els.forEach(e => {
+      if (e.k === 'txt') { nonAscii(m, e); const my = cl(R(e.h / 24), 1, 10), mx = e.w ? cl(R(e.w / 16), 1, 10) : my; o.push('TEXT ' + e.x + ',' + e.y + ',"3",' + rot(e.o) + ',' + mx + ',' + my + ',"' + Q(e.t) + '"'); }
+      else if (e.k === 'bar') o.push('BARCODE ' + e.x + ',' + e.y + ',"128",' + R(e.h) + ',' + (e.hri ? 1 : 0) + ',0,' + cl(R(e.bw), 1, 10) + ',' + cl(R(e.bw * 2), 2, 20) + ',"' + Q(e.t) + '"');
+      else if (e.k === 'qr') o.push('QRCODE ' + e.x + ',' + e.y + ',M,' + cl(R(e.m), 1, 10) + ',A,0,"' + Q(e.t) + '"');
+      else if (e.k === 'box') o.push(e.t * 2 >= Math.min(e.w, e.h) ? 'BAR ' + e.x + ',' + e.y + ',' + e.w + ',' + e.h : 'BOX ' + e.x + ',' + e.y + ',' + (e.x + e.w) + ',' + (e.y + e.h) + ',' + e.t);
+    });
+    o.push('PRINT 1,1'); return o.join('\r\n') + '\r\n';
+  }
+  function epl(m) {
+    const o = ['', 'N', 'q' + m.pw, 'Q' + m.ll + ',24'];
+    m.els.forEach(e => {
+      if (e.k === 'txt') { nonAscii(m, e); const k = cl(R(e.h / 20), 1, 6); o.push('A' + e.x + ',' + e.y + ',' + ({ 0: 0, 90: 1, 180: 2, 270: 3 })[rot(e.o)] + ',3,' + k + ',' + k + ',N,"' + Q(e.t) + '"'); }
+      else if (e.k === 'bar') o.push('B' + e.x + ',' + e.y + ',0,1E,' + cl(R(e.bw), 1, 10) + ',' + cl(R(e.bw * 2), 2, 30) + ',' + R(e.h) + ',' + (e.hri ? 'B' : 'N') + ',"' + Q(e.t) + '"');
+      else if (e.k === 'qr') o.push('b' + e.x + ',' + e.y + ',Q,m2,s' + cl(R(e.m), 1, 10) + ',eM,iA,"' + Q(e.t) + '"');
+      else if (e.k === 'box') o.push(e.t * 2 >= Math.min(e.w, e.h) ? 'LO' + e.x + ',' + e.y + ',' + e.w + ',' + e.h : 'X' + e.x + ',' + e.y + ',' + e.t + ',' + (e.x + e.w) + ',' + (e.y + e.h));
+    });
+    o.push('P1'); return o.join('\r\n') + '\r\n';
+  }
+  function cpcl(m) {
+    const o = ['! 0 ' + m.dpi + ' ' + m.dpi + ' ' + m.ll + ' 1', 'PAGE-WIDTH ' + m.pw];
+    m.els.forEach(e => {
+      if (e.k === 'txt') { nonAscii(m, e); const my = cl(R(e.h / 24), 1, 16), mx = e.w ? cl(R(e.w / 12), 1, 16) : my, cmd = ({ 0: 'TEXT', 90: 'TEXT90', 180: 'TEXT180', 270: 'TEXT270' })[rot(e.o)]; o.push('SETMAG ' + mx + ' ' + my, cmd + ' 4 0 ' + e.x + ' ' + e.y + ' ' + e.t, 'SETMAG 0 0'); }
+      else if (e.k === 'bar') o.push('BARCODE-TEXT ' + (e.hri ? '7 0 5' : 'OFF'), 'BARCODE 128 ' + cl(R(e.bw), 1, 10) + ' 2 ' + R(e.h) + ' ' + e.x + ' ' + e.y + ' ' + e.t, 'BARCODE-TEXT OFF');
+      else if (e.k === 'qr') o.push('BARCODE QR ' + e.x + ' ' + e.y + ' M 2 U ' + cl(R(e.m), 1, 32), 'MA,' + e.t, 'ENDQR');
+      else if (e.k === 'box') o.push(e.t * 2 >= Math.min(e.w, e.h) ? 'LINE ' + e.x + ' ' + R(e.y + e.h / 2) + ' ' + (e.x + e.w) + ' ' + R(e.y + e.h / 2) + ' ' + e.h : 'BOX ' + e.x + ' ' + e.y + ' ' + (e.x + e.w) + ' ' + (e.y + e.h) + ' ' + e.t);
+    });
+    o.push('PRINT'); return o.join('\r\n') + '\r\n';
+  }
+  function zpl(m) {
+    const o = ['^XA', '^PW' + m.pw, '^LL' + m.ll];
+    const fd = s => String(s).replace(/[\^~\\]/g, ' ');
+    m.els.forEach(e => {
+      if (e.k === 'txt') { nonAscii(m, e); o.push('^FO' + e.x + ',' + e.y + '^A0' + ({ N: 'N', R: 'R', I: 'I', B: 'B' })[e.o] + ',' + R(e.h) + ',' + R(e.w || 0) + '^FD' + fd(e.t) + '^FS'); }
+      else if (e.k === 'bar') o.push('^FO' + e.x + ',' + e.y + '^BY' + cl(R(e.bw), 1, 10) + '^BCN,' + R(e.h) + ',' + (e.hri ? 'Y' : 'N') + ',N^FD' + fd(e.t) + '^FS');
+      else if (e.k === 'qr') o.push('^FO' + e.x + ',' + e.y + '^BQN,2,' + cl(R(e.m), 1, 10) + '^FDMA,' + fd(e.t) + '^FS');
+      else if (e.k === 'box') o.push('^FO' + e.x + ',' + e.y + '^GB' + e.w + ',' + e.h + ',' + e.t + '^FS');
+    });
+    o.push('^XZ'); return o.join('\r\n') + '\r\n';
+  }
+  const GEN = { tspl, epl, cpcl, zpl2: zpl };
+  const EXT = { tspl: 'tspl', epl: 'epl', cpcl: 'cpcl', zpl2: 'zpl' };
+  window.__lbc = {
+    ext: EXT,
+    convert(fmt) { const m = model(), data2 = GEN[fmt](m); return { data: data2, warns: m.warns, name: 'label.' + EXT[fmt] }; }
+  };
+})();
+/* <<<p17 */
 
 /* Start with the last session, or the POS Commands sample */
 let startXml = SAMPLES.pos(), startJson = POS_DATA;
