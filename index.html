@@ -2358,6 +2358,8 @@ const ZPL_SAMPLE = [
 SAMPLES.zpl = () => ZPL_SAMPLE;
 
 /* ---------- Label printer language: rWCTK / sLABEL / wTEXT / w1DB / wPRINT ---------- */
+/* measured from a real printout: font 2 is about 11.4 x 22 dots, font 3 about 13.2 x 25 dots; other fonts keep the old 8 x 16 estimate */
+const LBL_FONT = n => n === 2 ? { cw: 11.4, ch: 22 } : n === 3 ? { cw: 13.2, ch: 25 } : { cw: 8, ch: 16 };
 const isLblSrc = s => /^[ \t]*[rsw]?LABEL,\s*\d+\s*,\s*\d+/mi.test(s) && /^[ \t]*[rsw]?(TEXT|1DB|PRINT)\b/mi.test(s);
 let extStock = { on: false, x: 215, y: 70, w: 257, h: 176, c: '#ffe600' };
 try { const j = JSON.parse(localStorage.getItem('billxml.stock') || 'null'); if (j && typeof j === 'object') extStock = Object.assign(extStock, j); } catch (e) { /* storage may be unavailable */ }
@@ -2398,7 +2400,8 @@ function lblRun(src, dat) {
     else if (cmd === 'ORIGIN') { ox = nv(0, 0); oy = nv(1, 0); }
     else if (cmd === 'TEXT') {
       const rot = { 0: 'N', 90: 'R', 180: 'I', 270: 'B' }[nv(2, 0)] || 'N';
-      L.els.push({ k: 'txt', pos: posOf(), x: nv(0, 0) + ox, y: nv(1, 0) + oy, ft: false, ln, text: fill(lblUnq(ps[ps.length - 1] ? ps[ps.length - 1].t : '')), o: rot, apos: null, mpos: ps.length > 5 ? { off: ps[4].off, len: ps[5].off + ps[5].t.length - ps[4].off } : null, fixed: { cw: 8, ch: 16 }, mx: nv(4, 1) || 1, my: nv(5, 1) || 1 });
+      L.els.push({ k: 'txt', pos: posOf(), x: nv(0, 0) + ox, y: nv(1, 0) + oy, ft: false, ln, text: fill(lblUnq(ps[ps.length - 1] ? ps[ps.length - 1].t : '')), o: rot, apos: null, mpos: ps.length > 5 ? { off: ps[4].off, len: ps[5].off + ps[5].t.length - ps[4].off } : null, fixed: LBL_FONT(nv(3, 0)), mx: Math.max(1, Math.floor(nv(4, 1) || 1)), my: Math.max(1, Math.floor(nv(5, 1) || 1)) });
+      if ((nv(4, 1) % 1) || (nv(5, 1) % 1)) { if (!seen.has('frac')) { seen.add('frac'); warns.push('The printer ignores fractional text sizes (1.5 prints as 1), so the preview shows them rounded down.'); } }
     } else if (cmd === '1DB') {
       const type = (ps[3] && ps[3].t) || 'C128';
       if (!/^C?128$/i.test(type)) warns.push('Barcode type ' + type + ' is drawn in CODE128 style, so the bars differ from the real one.');
