@@ -436,6 +436,7 @@ body.areamode .pdftx,body.areamode .pdfim,body.areamode .pe{pointer-events:none}
 @media print{.isrd .desk{display:block}.rdpage{break-after:page;box-shadow:none;margin:0!important}.rdreg{border:0!important}.rdrl,.rdgrip,.rdtab,.rdcol,.rdrowh{display:none!important}.rdi:hover,.rdi.sel{outline:none}#radd,#rpage{display:none!important}}
 .rdt>.rdtx{min-width:0}#radd .zhint{flex:1 1 100%;font-size:12px;color:var(--muted)}
 .rdimg{overflow:visible}.rdimg>img{width:100%;height:100%;display:block;pointer-events:none}.rdimg>.rdtx{font:11px sans-serif;color:#888}
+#zpaper{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}#zpaper[hidden]{display:none}#zpaper input[type=number]{width:64px}
 </style>
 <div class="app">
   <header class="bar">
@@ -533,6 +534,7 @@ body.areamode .pdftx,body.areamode .pdfim,body.areamode .pe{pointer-events:none}
         <label class="dn">Ink density <input type="range" id="dens" min="35" max="100" step="5" value="100"></label>
         <label class="ck"><input type="checkbox" id="cut" checked> Cut line</label>
         <label class="cw" id="zdw" hidden>Printer <select id="zdpi"><option value="152">152</option><option value="203" selected>203</option><option value="300">300</option><option value="600">600</option></select> dpi</label>
+        <span class="cw" id="zpaper" hidden>Paper <select id="zp-pre" aria-label="Paper preset"></select> <input type="number" id="zp-w" min="5" max="300" step="0.5" aria-label="Paper width in mm"> × <input type="number" id="zp-h" min="5" max="1000" step="0.5" aria-label="Paper height in mm"> mm <button type="button" class="btn sm" id="zp-apply">Set paper</button> <span class="muted" id="zp-info"></span></span>
         <label class="ck"><input type="checkbox" id="auto" checked> Auto-fill missing data</label>
       </div>
       <div class="padd" id="radd" hidden>
@@ -5352,6 +5354,48 @@ $('prn').addEventListener('click', () => window.print());
   };
 })();
 /* <<<p17 */
+/* >>>p18 label paper size (width and height in mm) */
+(function () {
+  const box = $('zpaper'), pre = $('zp-pre'), wi = $('zp-w'), hi = $('zp-h'), ap = $('zp-apply'), info = $('zp-info');
+  const PRE = [['Custom', ''], ['40 × 30 mm', '40x30'], ['50 × 30 mm', '50x30'], ['50 × 25 mm', '50x25'], ['38 × 25 mm', '38x25'], ['60 × 40 mm', '60x40'], ['70 × 50 mm', '70x50'], ['100 × 50 mm', '100x50'], ['100 × 100 mm', '100x100'], ['100 × 150 mm (4×6 in)', '100x150']];
+  PRE.forEach(([l, v]) => { const o = document.createElement('option'); o.textContent = l; o.value = v; pre.appendChild(o); });
+  const dots = mm => Math.max(8, Math.round(mm * zdpi / 25.4)), mmOf = d => Math.round(d * 25.4 / zdpi * 10) / 10;
+  const kind = () => isLblSrc(ta.value) ? 'lbl' : isZplSrc(ta.value) ? 'zpl' : '';
+  function sync() {
+    box.hidden = $('zdw').hidden || !kind();
+    if (box.hidden || box.contains(document.activeElement)) return;
+    try {
+      const L = (kind() === 'lbl' ? lblRun : zplRun)(ta.value, data).labels[0];
+      if (L && L.pw && L.ll) { wi.value = mmOf(L.pw); hi.value = mmOf(L.ll); preset(); show(); }
+    } catch (e) { /* ignore */ }
+  }
+  function preset() { const k = wi.value + 'x' + hi.value; pre.value = PRE.some(p => p[1] === k) ? k : ''; }
+  function show() { const w = +wi.value, h = +hi.value; info.textContent = w > 0 && h > 0 ? '= ' + dots(w) + ' × ' + dots(h) + ' dots at ' + zdpi + ' dpi' : ''; }
+  pre.addEventListener('change', () => { if (!pre.value) return; const [w, h] = pre.value.split('x'); wi.value = w; hi.value = h; show(); apply(); });
+  [wi, hi].forEach(i => { i.addEventListener('input', () => { preset(); show(); }); i.addEventListener('keydown', e => { if (e.key === 'Enter') apply(); }); });
+  function apply() {
+    const w = +wi.value, h = +hi.value;
+    if (!(w >= 5 && h >= 5 && w <= 300 && h <= 1000)) { status(false, 'Enter the paper width and height in mm (width 5 to 300, height 5 to 1000).'); return; }
+    const W = dots(w), H = dots(h); let s = ta.value;
+    if (kind() === 'lbl') s = s.replace(/^([ \t]*[rsw]?LABEL,\s*)\d+(\s*,\s*)\d+/mi, '$1' + W + '$2' + H);
+    else {
+      s = /\^PW\d+/i.test(s) ? s.replace(/\^PW\d+/gi, '^PW' + W) : s.replace(/\^XA/i, '^XA\n^PW' + W);
+      s = /\^LL\d+/i.test(s) ? s.replace(/\^LL\d+/gi, '^LL' + H) : s.replace(/\^PW\d+/i, m => m + '\n^LL' + H);
+    }
+    if (s === ta.value) return;
+    hist.push(ta.value); if (hist.length > 60) hist.shift();
+    ta.value = s; ta.dispatchEvent(new Event('input')); clearTimeout(timer); render();
+    status(true, 'Paper size set to ' + w + ' × ' + h + ' mm (' + W + ' × ' + H + ' dots at ' + zdpi + ' dpi).');
+  }
+  ap.addEventListener('click', apply);
+  new MutationObserver(sync).observe($('zdw'), { attributes: true, attributeFilter: ['hidden'] });
+  $('zdpi').addEventListener('change', () => setTimeout(sync, 50));
+  let t = 0; ta.addEventListener('input', () => { clearTimeout(t); t = setTimeout(sync, 350); });
+  $('sample').addEventListener('change', () => setTimeout(sync, 400));
+  setTimeout(sync, 600);
+  window.__zp = { sync, apply };
+})();
+/* <<<p18 */
 
 /* Start with the last session, or the POS Commands sample */
 let startXml = SAMPLES.pos(), startJson = POS_DATA;
