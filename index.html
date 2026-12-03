@@ -1750,6 +1750,7 @@ function repxRun(root, data, o) {
   };
   const fieldVal = (name, cx) => {
     const low = name.toLowerCase();
+    if (/^parameters\./.test(low)) return paramVal(name.slice(name.indexOf('.') + 1));
     if (low === 'datasource.currentrowindex') return cx.idx || 0;
     if (low === 'datasource.rowcount') return (cx.recs || []).length;
     const keys = [name, lastSeg(name)];
@@ -1766,6 +1767,17 @@ function repxRun(root, data, o) {
     if (cf) { if (cf.busy) return null; cf.busy = true; try { return evalExpr(cf.expr, cx, root); } finally { cf.busy = false; } }
     o.miss(lastSeg(name), cx.scope || null);
     return null;
+  };
+  const pdef = {};
+  subItems(root, 'Parameters').forEach(it => {
+    const n = atr(it, 'Name'); if (!n) return;
+    const vi = atr(it, 'ValueInfo'), isB = /Ref-8|Boolean/i.test(atr(it, 'Type') || '');
+    pdef[n.toLowerCase()] = isB ? /^true$/i.test(vi || '') : vi == null ? '' : numish(vi) ? Number(vi) : vi;
+  });
+  const paramVal = name => {
+    const k = name.toLowerCase(), P = data && data.Parameters;
+    if (P && typeof P === 'object') { const lk = Object.keys(P).find(x => x.toLowerCase() === k); if (lk) return P[lk]; }
+    return k in pdef ? pdef[k] : null;
   };
   const calcs = {};
   subItems(root, 'CalculatedFields').forEach(it => {
@@ -1942,8 +1954,13 @@ function repxRun(root, data, o) {
     im.style.objectFit = sz === 'zoomimage' ? 'contain' : sz === 'stretchimage' ? 'fill' : sz === 'squeeze' ? 'scale-down' : 'none';
     d.appendChild(im);
   }
+  function visC(c, cx) {
+    if (!vis(c)) return false;
+    const vb = subItems(c, 'ExpressionBindings').find(x => /^visible$/i.test(atr(x, 'PropertyName') || ''));
+    return vb ? truthy(evalExpr(atr(vb, 'Expression'), cx, c)) : true;
+  }
   function rctl(c, cx, pfont, defB) {
-    if (!vis(c)) return null;
+    if (!visC(c, cx)) return null;
     const t = cType(c), g = geom(c);
     const font = atr(c, 'Font') ? repxFont(atr(c, 'Font')) : pfont;
     const d = tag(el('div', 'rc'), c);
@@ -2800,6 +2817,19 @@ function render() {
       kind = 'DevExpress REPX report';
       repxActive = true;
       const miss = (key, scope) => { if (!lastMissing.some(m => m.key === key && m.scope === scope)) lastMissing.push({ key, scope }); warns.push('Missing value: ' + key); };
+      /* give a report that has Parameters (cheques, forms) editable sample values in the Sample data tab */
+      if (!data.Parameters) {
+        const ps = Array.from(root.querySelectorAll('Parameters > *')).filter(x => x.getAttribute('Name'));
+        if (ps.length) {
+          const SAMPLE = { amount: 1250, chequedate: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).replace(/ /g, '/'), payagainstline1: 'ZEVORA TRADING LLC', payagainstline2: '', amountinwordsline1: 'One Thousand Two Hundred Fifty Dirhams', amountinwordsline2: 'Only' };
+          const P = {};
+          ps.forEach(x => {
+            const n = x.getAttribute('Name'), isB = /Ref-8|Boolean/i.test(x.getAttribute('Type') || ''), vi = x.getAttribute('ValueInfo');
+            P[n] = isB ? true : (n.toLowerCase() in SAMPLE) ? SAMPLE[n.toLowerCase()] : vi == null ? (x.getAttribute('Description') || n) : (isNaN(Number(vi)) || vi === '' ? vi : Number(vi));
+          });
+          data.Parameters = P; jt.value = JSON.stringify(data, null, 2);
+        }
+      }
       const names = [];
       const res = repxRun(root, data, { images, warn: w => warns.push(w), miss, lineOf, eidOf: e => EID.get(e), needImg: n => { if (!names.includes(n)) names.push(n); } });
       if (tryAuto()) return;
