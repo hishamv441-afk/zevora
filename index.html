@@ -514,7 +514,7 @@ input[type=checkbox]{accent-color:var(--accent)}
 .rail .rbtn:hover{background:rgba(255,255,255,.07);color:#fff}
 .split{flex:1;min-width:0;min-height:0;height:auto;display:grid;grid-template-columns:var(--edw,40%) 12px minmax(0,1fr);gap:0;padding:12px 12px 12px 0}
 .split.exp{--edw:64%}
-.split.noed{grid-template-columns:0 0 minmax(0,1fr)}
+.split.noed{grid-template-columns:minmax(0,1fr)}
 .split.noed>.pane:first-child,.split.noed>.vsplit{display:none}
 .split.noed{padding-left:12px}
 .vsplit{position:relative;cursor:col-resize;touch-action:none}
@@ -5738,6 +5738,7 @@ setMode(mode);
   var ctx = prev.querySelector('.ph'); ctx.insertBefore(show, ctx.firstChild);
   function setNoEd(on) { split.classList.toggle('noed', on); store.set('billxml.noed', on ? '1' : '0'); setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 30); }
   hide.addEventListener('click', function () { setNoEd(true); }); show.addEventListener('click', function () { setNoEd(false); });
+  $('tabs').addEventListener('click', function () { if (split.classList.contains('noed')) setNoEd(false); });
   if (store.get('billxml.noed') === '1' && window.innerWidth > 900) split.classList.add('noed');
 
   /* ---- draggable splitter ---- */
