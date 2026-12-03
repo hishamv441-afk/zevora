@@ -601,7 +601,7 @@ input[type=checkbox]{accent-color:var(--accent)}
 .peb .btn.pri,.peb #peprint{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
 
 /* per-format tidy-up */
-body[data-fmt="label"] #paper,body[data-fmt="rdlc"] #paper,body[data-fmt="pdf"] #paper,body[data-fmt="repx"] #paper{display:none}
+body:not([data-fmt="receipt"]) .cw,body[data-fmt="label"] #paper,body[data-fmt="rdlc"] #paper,body[data-fmt="pdf"] #paper,body[data-fmt="repx"] #paper{display:none}
 body[data-fmt="rdlc"] #setbtn,body[data-fmt="pdf"] #setbtn,body[data-fmt="repx"] #setbtn{display:none}
 #edshow{display:none}
 .split.noed #edshow{display:inline-flex}
@@ -3462,6 +3462,9 @@ document.querySelectorAll('#paper button').forEach(b => b.addEventListener('clic
 zoomEl.addEventListener('input', () => setZoom(num(zoomEl.value) / 100));
 $('fit').addEventListener('click', () => setZoom(fitZoom()));
 cmm.addEventListener('input', () => { customMM = num(cmm.value); if (customMM >= 40) { render(); update(); } });
+const applyCmm = () => { let v = num(cmm.value); if (!(v >= 40)) v = 40; if (v > 120) v = 120; cmm.value = v; if (v !== customMM) { customMM = v; render(); update(); } };
+cmm.addEventListener('change', applyCmm); cmm.addEventListener('blur', applyCmm);
+cmm.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); applyCmm(); cmm.blur(); } });
 $('dens').addEventListener('input', e => { dens = num(e.target.value); desk.style.setProperty('--dens', dens / 100); update(); });
 $('cut').addEventListener('change', e => { cutOn = e.target.checked; render(); update(); });
 $('sample').addEventListener('change', e => {
