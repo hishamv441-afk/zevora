@@ -602,11 +602,42 @@ input[type=checkbox]{accent-color:var(--accent)}
 
 /* per-format tidy-up */
 body:not([data-fmt="receipt"]) .cw,body[data-fmt="label"] #paper,body[data-fmt="rdlc"] #paper,body[data-fmt="pdf"] #paper,body[data-fmt="repx"] #paper{display:none}
-body[data-fmt="rdlc"] #setbtn,body[data-fmt="pdf"] #setbtn,body[data-fmt="repx"] #setbtn{display:none}
+body[data-fmt="rdlc"] #setbtn,body[data-fmt="pdf"] #setbtn{display:none}
+body[data-fmt="repx"] .ps .cw,body[data-fmt="repx"] .ps .dn,body[data-fmt="repx"] .ps .ck{display:none}
 #edshow{display:none}
 .split.noed #edshow{display:inline-flex}
 
 /* ---- icons (generated) ---- */
+#bkbtn{display:none}
+body[data-fmt="repx"] #bkbtn{display:inline-flex}
+.bkpop{position:absolute;top:calc(100% + 6px);left:12px;z-index:30;width:300px;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.25);padding:12px;display:flex;flex-direction:column;gap:10px;font-size:13px}
+.bkpop[hidden]{display:none}
+.bkr{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.bkg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bkg label{display:flex;flex-direction:column;gap:3px;font-size:12px}
+.bkg input{width:100%}
+.bkn{margin:0;font-size:12px;color:var(--muted)}
+@media print{.rbk{display:none!important}}
+#bkbtn{display:none}
+body[data-fmt="repx"] #bkbtn{display:inline-flex}
+.bkpop{position:absolute;top:calc(100% + 6px);left:12px;z-index:30;width:300px;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.25);padding:12px;display:flex;flex-direction:column;gap:10px;font-size:13px}
+.bkpop[hidden]{display:none}
+.bkr{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.bkg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bkg label{display:flex;flex-direction:column;gap:3px;font-size:12px}
+.bkg input{width:100%}
+.bkn{margin:0;font-size:12px;color:var(--muted)}
+@media print{.rbk{display:none!important}}
+#bkbtn{display:none}
+body[data-fmt="repx"] #bkbtn{display:inline-flex}
+.bkpop{position:absolute;top:calc(100% + 6px);left:12px;z-index:30;width:300px;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.25);padding:12px;display:flex;flex-direction:column;gap:10px;font-size:13px}
+.bkpop[hidden]{display:none}
+.bkr{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.bkg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bkg label{display:flex;flex-direction:column;gap:3px;font-size:12px}
+.bkg input{width:100%}
+.bkn{margin:0;font-size:12px;color:var(--muted)}
+@media print{.rbk{display:none!important}}
 #open{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3C/svg%3E")}#open::before{content:""}
 #logobtn{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v14H4z M4 16l5-5 4 4 3-3 4 4 M9 9h.01'/%3E%3C/svg%3E")}#logobtn::before{content:""}
 #copy{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 9h11v11H9z M5 15V5h10'/%3E%3C/svg%3E")}#copy::before{content:""}
@@ -681,6 +712,14 @@ body[data-fmt="rdlc"] #setbtn,body[data-fmt="pdf"] #setbtn,body[data-fmt="repx"]
   #copy,#theme,#open{font-size:0;width:34px;padding:0;gap:0}
 }
 @media print{.rail,.vsplit,.insp,.gbar,.bar,.work>.rail{display:none!important}}
+
+/* cheque background controls (REPX only) */
+.bgrow{display:none}
+body[data-fmt="repx"] .bgrow{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:12px}
+.bgrow input[type=number]{width:64px}
+.bgrow input[type=file]{max-width:170px;font-size:11px}
+.rp .rbg{position:absolute;z-index:0;pointer-events:none;user-select:none;height:auto}
+@media print{.rbg{display:none!important}}
 </style>
 <div class="app">
   <header class="bar">
@@ -779,6 +818,11 @@ body[data-fmt="rdlc"] #setbtn,body[data-fmt="pdf"] #setbtn,body[data-fmt="repx"]
         <label class="ck"><input type="checkbox" id="cut" checked> Cut line</label>
         <label class="cw" id="zdw" hidden>Printer <select id="zdpi"><option value="152">152</option><option value="203" selected>203</option><option value="300">300</option><option value="600">600</option></select> dpi</label>
         <span class="cw" id="zpaper" hidden>Paper <select id="zp-pre" aria-label="Paper preset"></select> <input type="number" id="zp-w" min="5" max="300" step="0.5" aria-label="Paper width in mm"> × <input type="number" id="zp-h" min="5" max="1000" step="0.5" aria-label="Paper height in mm"> mm <button type="button" class="btn sm" id="zp-apply">Set paper</button> <span class="muted" id="zp-info"></span></span>
+        <div class="bgrow" id="chqbg"><b>Cheque background</b> <input type="file" id="chq-file" accept="image/png,image/jpeg,image/webp" aria-label="Cheque image">
+          <label>Opacity <input type="range" id="chq-op" min="10" max="100" step="5" value="60"></label>
+          <label>X <input type="number" id="chq-x" step="0.5" value="0"></label><label>Y <input type="number" id="chq-y" step="0.5" value="45"></label><label>Width <input type="number" id="chq-w" min="20" step="0.5" value="279"></label> mm
+          <button type="button" class="btn sm" id="chq-clear">Remove</button>
+          <span class="muted">Only helps you line up the fields. It is never printed or exported.</span></div>
         <label class="ck"><input type="checkbox" id="auto" checked> Auto-fill missing data</label>
       </div>
       <div class="padd" id="radd" hidden>
@@ -3597,7 +3641,7 @@ $('prn').addEventListener('click', () => window.print());
       t.removeAttribute('data-ln'); t.removeAttribute('data-eid');
       t.classList && t.classList.remove('sel');
     });
-    clone.querySelectorAll('.rgrip').forEach(g => g.remove());
+    clone.querySelectorAll('.rgrip,.rbg').forEach(g => g.remove());
     clone.style.margin = '0'; clone.style.translate = 'none'; clone.style.opacity = '1';
     return clone;
   }
@@ -5816,6 +5860,82 @@ setMode(mode);
     if (help && help.classList.contains('show') && !help.contains(e.target)) setHelp(false);
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeMore(); closePs(); setHelp(false); } });
+
+  /* ---- REPX backdrop: a scanned cheque / form behind the fields, for lining things up (never printed or exported) ---- */
+  (function () {
+    var desk = $('desk'), phb = $('prevpane').querySelector('.ph');
+    var st = { src: '', x: 0, y: 0, w: 203.2, op: 60, on: true };
+    try { var sv = JSON.parse(localStorage.getItem('billxml.bk') || 'null'); if (sv) st = Object.assign(st, sv); } catch (e) {}
+    var btn = mk('button', 'btn sm', 'bkbtn'); btn.type = 'button'; btn.textContent = 'Backdrop'; btn.title = 'Show a scanned cheque or form behind the fields';
+    var pop = mk('div', 'bkpop', 'bkpop'); pop.hidden = true;
+    pop.innerHTML = '<label class="bkr">Image <input type="file" id="bkfile" accept="image/*"></label>'
+      + '<div class="bkg"><label>X <input type="number" id="bkx" step="1"> mm</label><label>Y <input type="number" id="bky" step="1"> mm</label><label>Width <input type="number" id="bkw" step="1" min="20"> mm</label></div>'
+      + '<label class="bkr">Opacity <input type="range" id="bkop" min="10" max="100" step="5"></label>'
+      + '<label class="bkr"><input type="checkbox" id="bkon"> Show backdrop</label>'
+      + '<div class="bkr"><button type="button" class="btn sm" id="bkclr">Remove image</button></div>'
+      + '<p class="bkn">The image is only a guide: it is not printed, exported or saved in the template. Move or resize it until its boxes match the paper, then drag the fields onto the boxes.</p>';
+    phb.insertBefore(btn, phb.querySelector('.zoom'));
+    phb.style.position = 'relative'; phb.appendChild(pop);
+    function save() { try { localStorage.setItem('billxml.bk', JSON.stringify(st)); } catch (e) {} }
+    function apply() {
+      desk.querySelectorAll('.rbk').forEach(function (n) { n.remove(); });
+      if (!st.src || !st.on) return;
+      var p = desk.querySelector('.rp'); if (!p) return;
+      var im = document.createElement('img'); im.className = 'rbk'; im.src = st.src; im.alt = '';
+      var S = im.style; S.position = 'absolute'; S.left = 'calc(' + st.x + ' * var(--mm))'; S.top = 'calc(' + st.y + ' * var(--mm))';
+      S.width = 'calc(' + st.w + ' * var(--mm))'; S.height = 'auto'; S.opacity = st.op / 100; S.pointerEvents = 'none'; S.zIndex = 0;
+      p.insertBefore(im, p.firstChild);
+    }
+    function fill() { $('bkx').value = st.x; $('bky').value = st.y; $('bkw').value = st.w; $('bkop').value = st.op; $('bkon').checked = st.on; }
+    fill();
+    btn.addEventListener('click', function (e) { e.stopPropagation(); pop.hidden = !pop.hidden; });
+    document.addEventListener('click', function (e) { if (!pop.hidden && !pop.contains(e.target) && e.target !== btn) pop.hidden = true; });
+    [['bkx', 'x'], ['bky', 'y'], ['bkw', 'w'], ['bkop', 'op']].forEach(function (a) {
+      $(a[0]).addEventListener('input', function () { var v = parseFloat(this.value); if (isNaN(v)) return; st[a[1]] = v; save(); apply(); });
+    });
+    $('bkon').addEventListener('change', function () { st.on = this.checked; save(); apply(); });
+    $('bkclr').addEventListener('click', function () { st.src = ''; save(); apply(); });
+    $('bkfile').addEventListener('change', function () {
+      var f = this.files && this.files[0]; if (!f) return;
+      var r = new FileReader(); r.onload = function () { st.src = r.result; st.on = true; fill(); save(); apply(); }; r.readAsDataURL(f);
+    });
+    new MutationObserver(apply).observe(desk, { childList: true });
+    apply();
+  })();
+  /* ---- cheque background: a picture behind REPX pages, only to line the fields up ---- */
+  (function () {
+    var KEY = 'billxml.chqbg', S = { src: '', op: 60, x: 0, y: 45, w: 279 };
+    try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o) S = Object.assign(S, o); } catch (e) {}
+    var f = $('chq-file'), op = $('chq-op'), X = $('chq-x'), Y = $('chq-y'), W = $('chq-w');
+    if (!f) return;
+    function ui() { op.value = S.op; X.value = S.x; Y.value = S.y; W.value = S.w; }
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+    function apply() {
+      var on = document.body.getAttribute('data-fmt') === 'repx' && S.src;
+      desk.querySelectorAll('.rp').forEach(function (p) {
+        var im = p.querySelector(':scope > .rbg');
+        if (!on) { if (im) im.remove(); return; }
+        if (!im) { im = document.createElement('img'); im.className = 'rbg'; im.alt = ''; p.insertBefore(im, p.firstChild); }
+        if (im.getAttribute('src') !== S.src) im.src = S.src;
+        im.style.opacity = S.op / 100;
+        im.style.left = 'calc(' + S.x + ' * var(--mm))'; im.style.top = 'calc(' + S.y + ' * var(--mm))'; im.style.width = 'calc(' + S.w + ' * var(--mm))';
+      });
+    }
+    f.addEventListener('change', function () {
+      var file = f.files && f.files[0]; if (!file) return;
+      var r = new FileReader();
+      r.onload = function () { S.src = r.result; save(); apply(); };
+      r.readAsDataURL(file);
+    });
+    [[op, 'op'], [X, 'x'], [Y, 'y'], [W, 'w']].forEach(function (p) {
+      p[0].addEventListener('input', function () { var v = parseFloat(p[0].value); if (!isNaN(v)) { S[p[1]] = v; save(); apply(); } });
+    });
+    $('chq-clear').addEventListener('click', function () { S.src = ''; f.value = ''; save(); apply(); });
+    new MutationObserver(apply).observe(desk, { childList: true });
+    new MutationObserver(apply).observe(document.body, { attributes: true, attributeFilter: ['data-fmt'] });
+    ui(); apply();
+  })();
+
   /* refit once the new layout has settled */
   function refit() { var f = $('fit'); if (f) f.click(); }
   setTimeout(refit, 60); window.addEventListener('load', function () { setTimeout(refit, 120); });
